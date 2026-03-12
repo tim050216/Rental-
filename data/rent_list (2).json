@@ -1,0 +1,82 @@
+[
+  {
+    "name": "제임스 킴 (핀치역 근처)",
+    "address": "5800 Yonge St, North York",
+    "latitude": 43.7820,
+    "logitude": -79.4150,
+    "date_available": "2026-02-01",
+    "room_type": "private",
+    "gender": "male",
+    "payment": "$1,350"
+  },
+  {
+    "name": "사라 박 (노스욕 센터)",
+    "address": "5200 Yonge St, North York",
+    "latitude": 43.7705,
+    "logitude": -79.4138,
+    "date_available": "2026-01-25",
+    "room_type": "private",
+    "gender": "female",
+    "payment": "$1,100"
+  },
+  {
+    "name": "데이비드 리 (셰퍼드 역)",
+    "address": "100 Sheppard Ave E, North York",
+    "latitude": 43.7615,
+    "logitude": -79.4109,
+    "date_available": "2026-02-15",
+    "room_type": "shared",
+    "gender": "male",
+    "payment": "$850"
+  },
+  {
+    "name": "에밀리 최 (베이뷰 빌리지)",
+    "address": "2901 Bayview Ave, North York",
+    "latitude": 43.7680,
+    "logitude": -79.3980,
+    "date_available": "2026-01-21",
+    "room_type": "private",
+    "gender": "female",
+    "payment": "$1,450"
+  },
+  {
+    "name": "마이클 정 (컴머/영)",
+    "address": "Cummer Ave & Yonge St",
+    "latitude": 43.7915,
+    "logitude": -79.4190,
+    "date_available": "2026-03-01",
+    "room_type": "shared",
+    "gender": "male",
+    "payment": "$950"
+  },
+  {
+    "name": "리사 왕 (돈밀스 근처)",
+    "address": "Don Mills Station",
+    "latitude": 43.7750,
+    "logitude": -79.3450,
+    "date_available": "2026-02-10",
+    "room_type": "private",
+    "gender": "female",
+    "payment": "$1,200"
+  },
+  {
+    "name": "케빈 신 (스테일즈/영)",
+    "address": "Steeles & Yonge St",
+    "latitude": 43.7980,
+    "logitude": -79.4210,
+    "date_available": "2026-02-01",
+    "room_type": "shared",
+    "gender": "male",
+    "payment": "$750"
+  },
+  {
+    "name": "레이첼 강 (핀치역 서쪽)",
+    "address": "Finch & Bathurst",
+    "latitude": 43.7780,
+    "logitude": -79.4420,
+    "date_available": "2026-01-30",
+    "room_type": "private",
+    "gender": "female",
+    "payment": "$1,150"
+  }
+]
