@@ -257,9 +257,9 @@
 
   <div class = "apply_form" id = 'apply_form'>  
     
-    <div class = "form" id = "form">
+    <div class = "form" id = "Rentform">
       
-      <form action = "/data-api" method= "POST" enctype = "multipart/form-data">
+      <form id="rentForm" action = "/data-api" method= "POST" enctype = "multipart/form-data">
 
       <div class="form-group">
             <label>주소</label>
@@ -321,7 +321,7 @@
 
         <div class = "form-group">
           <label> 매물 사진 </label>
-          <input type = "file" accept = "image/*"  id ="images" multiple > 
+          <input type = "file" accept = "image/*"  id ="images" name="room_photos" multiple > 
           <ul id = "display">
             
           </ul>
@@ -336,7 +336,7 @@
 
    
         
-        <button type="submit" class="submit-btn" id = "submit-btn" onclick= "UploadPictures()">등록 신청하기</button>
+        <button type="button" class="submit-btn" id = "submit-btn" onclick= "UploadPictures()">등록 신청하기</button>
         
         
       </form>
@@ -488,32 +488,62 @@ console.log('-----콘솔 입력창입니다------');
  
 let address_list = [];
 
-function UploadPictures() { 
-        
-
+    window.UploadPictures = function UploadPictures() {
+      console.log('UploadPictures called');
       console.log('-----콘솔 입력창입니다------');
 
-      const addressElement = document.getElementById('address');
-      const addressCheck = addressElement ? addressElement.value : "";
+      
+      const rentForm = document.querySelector("#rentForm");
 
-      address_list.push(addressCheck);
+      const newForm = new FormData(rentForm);
 
-      const newForm = new FormData();
+      // 먼저 선택된 이미지들을 FormData에 추가합니다.
+      List_images.forEach((image) => {
+        newForm.append('room_photos', image);
+      })
 
-        List_images.forEach((image) => {
-          newForm.append('room_photos', image)
-        })
+      // 디버그: FormData 내용 확인 (파일은 이름과 크기 출력)
+      const arr = Array.from(newForm.entries());
+      
+      arr.forEach(([key,value]) => {
+        if (value instanceof File) {
+        console.log(`key file ${key}, value file ${value}`)}
 
-        formData.append('address', address)
-  
+        else { 
+          console.log(`key text : ${key} value texts : ${value}`)
+        }
+      }) 
+
         fetch('/data-api', {
           method: "POST",
-          body: newForm   
-        })  
-
+          body: newForm
+        })
         .then((res) => {
-          return res.json()
-        }) 
+          const contentType = res.headers.get('content-type') || '';
+          if (!res.ok) {
+            return res.text().then(text => {
+              throw new Error(`Server responded ${res.status}: ${text}`);
+            });
+          }
+          if (contentType.includes('application/json')) {
+            return res.json();
+          }
+          // If server returned HTML (e.g. an error page or redirect), capture it and warn.
+          return res.text().then(text => {
+            console.warn('Server returned non-JSON response:', text.slice(0,200));
+            try {
+              return JSON.parse(text);
+            } catch (e) {
+              return { __rawText: text };
+            }
+          });
+        })
+        .then((data) => {
+          console.log('Server response:', data);
+        })
+        .catch((err) => {
+          console.error('Upload error:', err);
+        });
       }   
    console.log("")
   console.log(address_list)

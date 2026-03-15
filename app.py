@@ -31,6 +31,13 @@ def get_data():
   lon = 0
 
   # request method == "POST" we get value from HTML each Item are from HTML 
+  print('get_data() called -- incoming request will be inspected')
+  try:
+    print('request.method ->', request.method)
+    print('request.form keys ->', list(request.form.keys()))
+    print('request.files keys ->', list(request.files.keys()))
+  except Exception as e:
+    print('debug print failed:', e)
   if request.method == "POST":
     addr = request.form.get('address')
     monthly_fee = request.form.get('monthly_rent')
@@ -43,9 +50,8 @@ def get_data():
     genders = request.form.get("gender")
     contact = request.form.get('contact')
     images = request.files.getlist("room_photos") 
-
     location = geolocator.geocode(addr)
-    
+
     if location: 
       lat = location.latitude
       lon = location.longitude
@@ -55,7 +61,7 @@ def get_data():
 
     for image in images:
       if image.filename:  
-        filename = image.filename
+        filename = secure_filename(image.filename)
         images_list.append(filename)
         save_path = os.path.join(picture_folders,filename)
         image.save(save_path)
@@ -93,9 +99,16 @@ def get_data():
     
     with open(data_path, 'w', encoding = "utf-8") as f:
       json.dump(rent_list, f, ensure_ascii=False, indent = 4)  
-    
-    return redirect(url_for('index'))
-    
+
+
+
+    print('adress : ' + addr) 
+    print('monthly payment :' + monthly_fee) 
+
+
+    return jsonify(result='success')
+  
+
 @app.route('/give-api', methods = ["GET"])
 
 def give_api():
@@ -106,7 +119,7 @@ def give_api():
 
   else:
     rent_list = []
-    jsonify(rent_list)
+    return jsonify(rent_list)
 
   
 
