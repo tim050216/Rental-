@@ -29,15 +29,7 @@ def get_data():
   # this is to avoid error 
   lat = 0 
   lon = 0
-
-  # request method == "POST" we get value from HTML each Item are from HTML 
-  print('get_data() called -- incoming request will be inspected')
-  try:
-    print('request.method ->', request.method)
-    print('request.form keys ->', list(request.form.keys()))
-    print('request.files keys ->', list(request.files.keys()))
-  except Exception as e:
-    print('debug print failed:', e)
+ 
   if request.method == "POST":
     addr = request.form.get('address')
     monthly_fee = request.form.get('monthly_rent')
@@ -67,7 +59,7 @@ def get_data():
         image.save(save_path)
         print(f"{filename}이 저장되었습니다")
           
-
+    print('address:' + addr)
 
     application_List = {
       "address" : addr,
@@ -102,9 +94,6 @@ def get_data():
 
 
 
-    print('adress : ' + addr) 
-    print('monthly payment :' + monthly_fee) 
-
 
     return jsonify(result='success')
   
@@ -112,14 +101,31 @@ def get_data():
 @app.route('/give-api', methods = ["GET"])
 
 def give_api():
+  rent_list = []
+  data_folder = 'data'
+  if os.path.exists(data_folder):
+    for filename in os.listdir(data_folder):
+      if filename.endswith('.json'):
+        filepath = os.path.join(data_folder, filename)
+        with open(filepath, 'r', encoding='utf-8') as f:
+          try:
+            data = json.load(f)
+            if isinstance(data, list):
+              rent_list.extend(data)
+            else:
+              rent_list.append(data)
+          except json.JSONDecodeError:
+            pass  # Skip invalid JSON
+  # Also include rent_lists.json if exists
   if os.path.exists('rent_lists.json'):
-    with open('rent_lists.json', 'r', encoding = "utf-8") as f: 
-      rent_list = json.load(f)  
-    return jsonify(rent_list)
-
-  else:
-    rent_list = []
-    return jsonify(rent_list)
+    with open('rent_lists.json', 'r', encoding='utf-8') as f:
+      try:
+        data = json.load(f)
+        if isinstance(data, list):
+          rent_list.extend(data)
+      except json.JSONDecodeError:
+        pass
+  return jsonify(rent_list)
 
   
 

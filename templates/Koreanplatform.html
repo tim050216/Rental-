@@ -504,7 +504,7 @@ let address_list = [];
 
       // 디버그: FormData 내용 확인 (파일은 이름과 크기 출력)
       const arr = Array.from(newForm.entries());
-      
+        
       arr.forEach(([key,value]) => {
         if (value instanceof File) {
         console.log(`key file ${key}, value file ${value}`)}
@@ -516,35 +516,20 @@ let address_list = [];
 
         fetch('/data-api', {
           method: "POST",
-          body: newForm
-        })
+          body: newForm   
+        })  
+
         .then((res) => {
-          const contentType = res.headers.get('content-type') || '';
-          if (!res.ok) {
-            return res.text().then(text => {
-              throw new Error(`Server responded ${res.status}: ${text}`);
-            });
+          return res.json()
+        }) 
+
+        .then ((json) => { 
+          if (json.result == "success") {
+            window.location.href = "/";
           }
-          if (contentType.includes('application/json')) {
-            return res.json();
-          }
-          // If server returned HTML (e.g. an error page or redirect), capture it and warn.
-          return res.text().then(text => {
-            console.warn('Server returned non-JSON response:', text.slice(0,200));
-            try {
-              return JSON.parse(text);
-            } catch (e) {
-              return { __rawText: text };
-            }
-          });
         })
-        .then((data) => {
-          console.log('Server response:', data);
-        })
-        .catch((err) => {
-          console.error('Upload error:', err);
-        });
       }   
+
    console.log("")
   console.log(address_list)
     
@@ -1031,7 +1016,6 @@ let address_list = [];
     <button class="resetButton" id="resetButton">초기화</button>
   </div>
 </sidebar>
-
 
 
 
