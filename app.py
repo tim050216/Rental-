@@ -29,6 +29,7 @@ def get_data():
   # this is to avoid error 
   lat = 0 
   lon = 0
+
  
   if request.method == "POST":
     addr = request.form.get('address')
@@ -43,6 +44,8 @@ def get_data():
     contact = request.form.get('contact')
     images = request.files.getlist("room_photos") 
     location = geolocator.geocode(addr)
+    
+
 
     if location: 
       lat = location.latitude
@@ -58,8 +61,10 @@ def get_data():
         save_path = os.path.join(picture_folders,filename)
         image.save(save_path)
         print(f"{filename}이 저장되었습니다")
-          
-    print('address:' + addr)
+    
+
+    print(images_list) 
+    print('address:' +  addr)
 
     application_List = {
       "address" : addr,
@@ -91,9 +96,7 @@ def get_data():
     
     with open(data_path, 'w', encoding = "utf-8") as f:
       json.dump(rent_list, f, ensure_ascii=False, indent = 4)  
-
-
-
+      
 
     return jsonify(result='success')
   
@@ -101,31 +104,14 @@ def get_data():
 @app.route('/give-api', methods = ["GET"])
 
 def give_api():
-  rent_list = []
-  data_folder = 'data'
-  if os.path.exists(data_folder):
-    for filename in os.listdir(data_folder):
-      if filename.endswith('.json'):
-        filepath = os.path.join(data_folder, filename)
-        with open(filepath, 'r', encoding='utf-8') as f:
-          try:
-            data = json.load(f)
-            if isinstance(data, list):
-              rent_list.extend(data)
-            else:
-              rent_list.append(data)
-          except json.JSONDecodeError:
-            pass  # Skip invalid JSON
-  # Also include rent_lists.json if exists
   if os.path.exists('rent_lists.json'):
-    with open('rent_lists.json', 'r', encoding='utf-8') as f:
-      try:
-        data = json.load(f)
-        if isinstance(data, list):
-          rent_list.extend(data)
-      except json.JSONDecodeError:
-        pass
-  return jsonify(rent_list)
+    with open('rent_lists.json', 'r', encoding = "utf-8") as f: 
+      rent_list = json.load(f)  
+    return jsonify(rent_list)
+
+  else:
+    rent_list = []
+    return jsonify(rent_list)
 
   
 
