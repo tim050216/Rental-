@@ -7,9 +7,6 @@ from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
-geolocator = Nominatim(user_agent = "rent_list")
-
-
 @app.route('/')
 def index():
   return render_template('Koreanplatform.html')
@@ -43,16 +40,32 @@ def get_data():
     genders = request.form.get("gender")
     contact = request.form.get('contact')
     images = request.files.getlist("room_photos") 
-    location = geolocator.geocode(addr)
+   
     
+    print("addr raw : " + repr(addr))
 
+    geolocator = Nominatim(user_agent = "project_for_Canada")
 
-    if location: 
-      lat = location.latitude
-      lon = location.longitude
+    try:
+      location = geolocator.geocode(addr, timeout = 10)
+
+      if location:
+        lat = location.latitude
+        lon = location.longitude
+
+        print("위도 :" +  lat)
+        print("경도 : " + lon)
       
-    else: 
-      print('위도와 경도를 찾을 수 없습니다.')
+      else:
+        print("위도와 경도를 찾을 수 없습니다")
+        lat = None
+        lon = None
+
+    except Exception as e:
+      print('geocode :' + e)
+      lat = None 
+      lon = None
+
 
     for image in images:
       if image.filename:  
@@ -63,7 +76,7 @@ def get_data():
         print(f"{filename}이 저장되었습니다")
     
 
-    print(images_list) 
+    print(images)
     print('address:' +  addr)
 
     application_List = {
@@ -105,10 +118,11 @@ def get_data():
 
 def give_api():
   if os.path.exists('rent_lists.json'):
+
     with open('rent_lists.json', 'r', encoding = "utf-8") as f: 
       rent_list = json.load(f)  
     return jsonify(rent_list)
-
+  
   else:
     rent_list = []
     return jsonify(rent_list)

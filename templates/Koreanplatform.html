@@ -450,9 +450,6 @@ getGPS((lat, lon) => {
       console.log(List_images);
 
       for (let i = 0; i < List_images.length; i++) {
-        const URL = URL.createObjectURL(List_images[i]);
-        
-
 
 
         Ul.innerHTML += 
@@ -513,7 +510,7 @@ let address_list = [];
           console.log(`key text : ${key} value texts : ${value}`)
         }
       }) 
-
+          
         fetch('/data-api', {
           method: "POST",
           body: newForm   
@@ -551,9 +548,7 @@ let address_list = [];
           const rentLat = rent.latitude;
           const rentLon = rent.longitude;
 
-          const photoName = rent.photos[0];
-          const photoplace = `/static/uploads/${photoName}`
-
+          
 
 
             const AllCircle = L.circle([rentLat, rentLon], {
@@ -569,7 +564,7 @@ let address_list = [];
             distance2 = L.latLng([rentLat, rentLon]);
 
             const distanceBetween = distance1.distanceTo(distance2)
-            
+
         
             AllCircles.push(AllCircle);
 
@@ -589,7 +584,6 @@ let address_list = [];
               ori_modal.innerHTML = `
               <div class = "modal_inside"> 
 
-                <img src = "${photoplace}" style  = "width: 280px; height: 280px; object-fit: cover; border-radius: 8px;">
                 <p> 월세: CAD $${rent.payment} </p>
                 <p> 거리: ${(distanceBetween / 1000).toFixed(1)} km <p>
                 <p> 룸 종류 : ${rent.TypeRoom} </p>
@@ -742,7 +736,8 @@ let address_list = [];
         else if (checkBoxes2) {
           selection.roomType = "shared"
          
-        }
+        } 
+        
 
         else {
           selection.roomType = "all";

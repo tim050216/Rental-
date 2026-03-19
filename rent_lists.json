@@ -72,5 +72,58 @@
         ],
         "latitude": 0,
         "longitude": 0
+    },
+    {
+        "address": "",
+        "payment": "",
+        "TypeRoom": "전체 렌트",
+        "Utility": null,
+        "depositcheck": null,
+        "depositfees": "",
+        "introduction": " ",
+        "avaliable_date": "",
+        "gender": null,
+        "contact": "",
+        "photos": [
+            "2026-03-18_6.32.40.png",
+            "2026-03-18_6.32.37.png",
+            "2026-03-18_6.32.40.png"
+        ],
+        "latitude": 0,
+        "longitude": 0
+    },
+    {
+        "address": "",
+        "payment": "",
+        "TypeRoom": "전체 렌트",
+        "Utility": null,
+        "depositcheck": null,
+        "depositfees": "",
+        "introduction": " ",
+        "avaliable_date": "",
+        "gender": null,
+        "contact": "",
+        "photos": [],
+        "latitude": 0,
+        "longitude": 0
+    },
+    {
+        "address": "",
+        "payment": "",
+        "TypeRoom": "전체 렌트",
+        "Utility": null,
+        "depositcheck": null,
+        "depositfees": "",
+        "introduction": " ",
+        "avaliable_date": "",
+        "gender": null,
+        "contact": "",
+        "photos": [
+            "IMG_2295.PNG",
+            "IMG_2300.PNG",
+            "IMG_2295.PNG"
+        ],
+        "latitude": 0,
+        "longitude": 0
     }
 ]
