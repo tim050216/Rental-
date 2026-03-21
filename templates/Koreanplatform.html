@@ -321,7 +321,7 @@
 
         <div class = "form-group">
           <label> 매물 사진 </label>
-          <input type = "file" accept = "image/*"  id ="images" name="room_photos" multiple > 
+          <input type = "file" accept = "image/*"  id = "images" multiple > 
           <ul id = "display">
             
           </ul>
@@ -473,6 +473,8 @@ getGPS((lat, lon) => {
           List_images.push(file);
       })          
 
+      console.log(List_images);
+      
       List();   
       
       picture_files.value = " ";
@@ -480,7 +482,6 @@ getGPS((lat, lon) => {
   
 
 
-  
 console.log('-----콘솔 입력창입니다------');
  
 let address_list = [];
@@ -498,7 +499,7 @@ let address_list = [];
       List_images.forEach((image) => {
         newForm.append('room_photos', image);
       })
-
+      
       // 디버그: FormData 내용 확인 (파일은 이름과 크기 출력)
       const arr = Array.from(newForm.entries());
         
@@ -548,9 +549,18 @@ let address_list = [];
           const rentLat = rent.latitude;
           const rentLon = rent.longitude;
 
-          
+            
+            console.log(rent.photos);
 
+            const newArray = (rent.photos || []).map((file) => {
+              return `<img src = "static/uploads/${file}"
+              alt = "room_photo"
+              class = "modal-photo"
+              >`
+            }).join('')
 
+            console.log(newArray);
+            
             const AllCircle = L.circle([rentLat, rentLon], {
               radius : 300,
               opacity : 0.5,
@@ -582,8 +592,10 @@ let address_list = [];
               modal_con.classList.add('show');
                     
               ori_modal.innerHTML = `
-              <div class = "modal_inside"> 
-
+                <div class="modal_inside">
+                  <div class="roomPhotos">
+                    ${newArray|| '<p class="no-photo">등록된 사진이 없습니다.</p>'}
+                </div>
                 <p> 월세: CAD $${rent.payment} </p>
                 <p> 거리: ${(distanceBetween / 1000).toFixed(1)} km <p>
                 <p> 룸 종류 : ${rent.TypeRoom} </p>
@@ -610,7 +622,7 @@ let address_list = [];
           
           }; 
         
-
+          
         // this is you call for the function. 
         data1.forEach(rents  => callFunction(rents))
         
@@ -879,11 +891,11 @@ let address_list = [];
             
 
                 modals.innerHTML = `
-                      <div class = "modal_inside">
+                    <div class="modal_inside">
+                      <div class="roomPhotos">
+                        ${photoHtml || '<p class="no-photo">등록된 사진이 없습니다.</p>'}
+                      </div>
 
-                        <div class = "roomPhotos">
-                          ${ListImages}
-                        </div>
 
                       <p>  월세 : CAD $${data.payment} </p>
                       <p> 거리 :  ${(totalDistance / 1000).toFixed(1)}km </p>

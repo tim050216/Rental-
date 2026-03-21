@@ -410,14 +410,15 @@ html,body{
 }
 
 .modal_container {
-  
   position:fixed;
   left: 50%;
   top:50%; 
   transform: translate(-50%, -50%);
   z-index: 9999;
   height: 70%;
-  width : 80%;
+  width : min(900px, 80vw);
+  overflow-y: auto;
+  box-sizing: border-box;
 
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
@@ -426,7 +427,7 @@ html,body{
   border-radius: 20px;
   opacity: 0;
   pointer-events: none;
-
+  
   transition : all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
 
 }
@@ -492,9 +493,10 @@ html,body{
 }
 
 .back {
-  position:fixed;
-  bottom:20px;
-  right: 20px;
+  position: sticky;
+  bottom: 0;
+  margin-left: auto;
+  display: block;
   background-color: antiquewhite;
   z-index: 99999;
   width:70px;
@@ -639,11 +641,12 @@ input[type = "file"] {
 }
 
 .modal_inside {
-  position : fixed; 
-  bottom : 20px;
-  left : 30px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
   overflow-y: auto;
-  
+  box-sizing: border-box;
 }
 
 .gender label {
@@ -657,3 +660,43 @@ input[type = "file"] {
   font-size : 20px;
   
 }
+
+.roomPhotos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+  align-items: start;
+  width: 100%;
+}
+
+.modal-photo {
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+}
+
+@media (max-width: 768px) {
+  .modal_container {
+    width: calc(100vw - 24px);
+    height: 80%;
+  }
+
+  .modal_inside {
+    padding: 16px;
+  }
+
+  .roomPhotos {
+    grid-template-columns: 1fr;
+  }
+}
+
+.no-photo {
+  color: #64748b;
+  font-size: 14px;
+}
+

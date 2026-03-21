@@ -1,129 +1,60 @@
 [
     {
-        "address": "4808 Yonge St Unit 6, North York, ON M2N 5M9",
-        "payment": "2000",
-        "TypeRoom": "마스터 룸",
-        "Utility": "on",
-        "depositcheck": "on",
-        "depositfees": "194",
-        "introduction": " ",
-        "avaliable_date": "2026-03-27",
-        "gender": "남자",
-        "contact": "647-519-3237",
-        "photos": [
-            "2026-03-15_6.08.24.png",
-            "2026-03-15_6.08.24.png"
-        ],
-        "latitude": 0,
-        "longitude": 0
-    },
-    {
-        "address": "5120 Yonge St, North York, ON M2N 5N9",
-        "payment": "1800",
+        "address": " 900 Clark Ave W, Vaughan, ON L4J 8C1",
+        "payment": "3000",
         "TypeRoom": "룸 렌트",
         "Utility": "on",
         "depositcheck": "on",
         "depositfees": "190",
         "introduction": " ",
-        "avaliable_date": "2026-03-25",
+        "avaliable_date": "2026-03-27",
         "gender": "남자",
         "contact": "647-519-3237",
         "photos": [
-            "2026-03-15_6.11.26.png",
-            "2026-03-15_6.11.26.png"
-        ],
-        "latitude": 43.7681311,
-        "longitude": -79.4147988
-    },
-    {
-        "address": " 900 Clark Ave W, Vaughan, ON L4J 8C1",
-        "payment": "2000",
-        "TypeRoom": "마스터 룸",
-        "Utility": "on",
-        "depositcheck": "on",
-        "depositfees": "200",
-        "introduction": " ",
-        "avaliable_date": "2026-03-09",
-        "gender": "남자",
-        "contact": "tim05",
-        "photos": [
-            "2026-03-15_6.38.53.png",
-            "2026-03-15_6.38.45.png",
-            "2026-03-15_6.38.49.png",
-            "2026-03-15_6.38.53.png"
+            "IMG_2295.PNG",
+            "IMG_2300.PNG",
+            "2026-03-21_4.04.17.png"
         ],
         "latitude": 43.803249,
         "longitude": -79.4521989
     },
     {
-        "address": "",
-        "payment": "",
-        "TypeRoom": "전체 렌트",
-        "Utility": null,
-        "depositcheck": null,
-        "depositfees": "",
+        "address": "5120 Yonge St, North York, ON M2N 5N9",
+        "payment": "2000",
+        "TypeRoom": "룸 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": "200",
         "introduction": " ",
-        "avaliable_date": "",
-        "gender": null,
-        "contact": "",
+        "avaliable_date": "2026-03-26",
+        "gender": "남자",
+        "contact": "tim2",
         "photos": [
-            "2026-03-15_8.03.07.png",
-            "2026-03-15_8.03.07.png"
+            "2026-03-21_4.16.45.png",
+            "2026-03-21_4.16.50.png"
         ],
-        "latitude": 0,
-        "longitude": 0
+        "latitude": 43.7681311,
+        "longitude": -79.4147988
     },
     {
-        "address": "",
-        "payment": "",
-        "TypeRoom": "전체 렌트",
-        "Utility": null,
-        "depositcheck": null,
-        "depositfees": "",
+        "address": "1441 Clark Ave W, Thornhill, ON L4J 7R4",
+        "payment": "1000",
+        "TypeRoom": "룸 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": "200",
         "introduction": " ",
-        "avaliable_date": "",
-        "gender": null,
-        "contact": "",
+        "avaliable_date": "2026-03-21",
+        "gender": "남자",
+        "contact": "tim05",
         "photos": [
-            "2026-03-18_6.32.40.png",
-            "2026-03-18_6.32.37.png",
-            "2026-03-18_6.32.40.png"
+            "2026-03-20_5.56.41.png",
+            "2026-03-20_3.41.47.png",
+            "2026-03-21_4.21.18.png",
+            "2026-03-21_4.21.16.png",
+            "2026-03-21_4.21.18_1.png"
         ],
-        "latitude": 0,
-        "longitude": 0
-    },
-    {
-        "address": "",
-        "payment": "",
-        "TypeRoom": "전체 렌트",
-        "Utility": null,
-        "depositcheck": null,
-        "depositfees": "",
-        "introduction": " ",
-        "avaliable_date": "",
-        "gender": null,
-        "contact": "",
-        "photos": [],
-        "latitude": 0,
-        "longitude": 0
-    },
-    {
-        "address": "",
-        "payment": "",
-        "TypeRoom": "전체 렌트",
-        "Utility": null,
-        "depositcheck": null,
-        "depositfees": "",
-        "introduction": " ",
-        "avaliable_date": "",
-        "gender": null,
-        "contact": "",
-        "photos": [
-            "IMG_2295.PNG",
-            "IMG_2300.PNG",
-            "IMG_2295.PNG"
-        ],
-        "latitude": 0,
-        "longitude": 0
+        "latitude": 43.8044075,
+        "longitude": -79.4428588
     }
 ]

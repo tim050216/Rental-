@@ -53,18 +53,18 @@ def get_data():
         lat = location.latitude
         lon = location.longitude
 
-        print("위도 :" +  lat)
-        print("경도 : " + lon)
+        print(f"위도 : {lat}")
+        print(f"경도 : {lon}")
       
       else:
         print("위도와 경도를 찾을 수 없습니다")
-        lat = None
-        lon = None
+        lat = 0
+        lon = 0
 
     except Exception as e:
-      print('geocode :' + e)
-      lat = None 
-      lon = None
+      print(f"geocode : {e}")
+      lat = 0 
+      lon = 0
 
 
     for image in images:
