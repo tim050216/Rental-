@@ -453,11 +453,7 @@ getGPS((lat, lon) => {
 
 
         Ul.innerHTML += 
-      `<li> ${List_images[i].name}</li>
-
-      
-
-      `
+      `<li> ${List_images[i].name}</li>`
       }
     }
 
@@ -530,19 +526,25 @@ let address_list = [];
 
    console.log("")
   console.log(address_list)
+      
     
- 
+
+let rentlist = [];
+
     fetch('/give-api')
       //then we convert them into json file.
     .then((res1) => { 
          return res1.json()
       })
       //the we get the json file of data
-      .then((data1) => {
+    .then((data1) => {
     
-        rentList = data1
-        console.log(rentList);
-       
+      data1.forEach((rent) => {
+        rentlist.push(rent)
+      }) 
+
+
+        
         initApplyButtonLogic();
         // creating function so we can call this function later 
         const callFunction = (rent) => {
@@ -626,6 +628,11 @@ let address_list = [];
         // this is you call for the function. 
         data1.forEach(rents  => callFunction(rents))
         
+        console.log(rentlist);
+        console.log(rentlist[0]?.address);
+
+
+
 
         const button2 = document.getElementById("resetButton");
           button2.addEventListener('click', () => {  
@@ -681,8 +688,6 @@ let address_list = [];
 
     }; 
 
-
-         
       const selectElement1 = document.getElementById('MonthPaying');
       
       selectElement1.addEventListener("change", (monthPrice) => {
@@ -725,10 +730,10 @@ let address_list = [];
             selection.gender = "all";
           }
          
-          
+            
           console.log(`현재 고객님은 ${selection.gender}을 선택하셨습니다`)
       })  
-
+    
 
       const roomType = document.getElementById('roomType');
        
@@ -736,19 +741,24 @@ let address_list = [];
         
         const checkBoxes1 = document.getElementById('typePrivate').checked;
         const checkBoxes2 = document.getElementById('typeShared').checked;
+        const checkBoxes3 = document.getElementById('Whole_Unit').checked;
 
         if(checkBoxes1 && checkBoxes2) {
           selection.roomType = "all"
          
         }
         else if (checkBoxes1) {
-          selection.roomType = "private";
+          selection.roomType = "룸 렌트";
         
         }
         else if (checkBoxes2) {
-          selection.roomType = "shared"
+          selection.roomType = "마스터 룸"
          
         } 
+
+        else if (checkBoxes3) {
+          selection.roomType = "전체 렌트"
+        }
         
 
         else {
@@ -756,7 +766,8 @@ let address_list = [];
         }
 
         console.log(selection.roomType);
-          
+        
+        
       }) 
 
 
@@ -766,9 +777,6 @@ let address_list = [];
       
       function initApplyButtonLogic() {
       
-      console.log(rentList);  
-        
-
       applyBtns.addEventListener("click", () => {
 
       if (selection.monthPaying || selection.Km_List || selection.roomType || selection.area) {
@@ -792,10 +800,7 @@ let address_list = [];
                         ? parseInt(selection.Km_List) * 1000 
                         : Infinity;
 
-
-       
-
-          rentList.forEach((data) => {
+          rentlist.forEach((data) => {
             
             console.log(data);
             // Get the Json list of Payment 
@@ -872,7 +877,7 @@ let address_list = [];
               const modalshow = document.getElementById('modal_container');
                 
                 // By adding the show to class name it shows the modal_container.show as class
-                modalshow.classList.add('show');  
+              modalshow.classList.add('show');  
                 
               
               const picturesList = data.pictures;
@@ -895,7 +900,7 @@ let address_list = [];
                       <div class="roomPhotos">
                         ${photoHtml || '<p class="no-photo">등록된 사진이 없습니다.</p>'}
                       </div>
-
+                      
 
                       <p>  월세 : CAD $${data.payment} </p>
                       <p> 거리 :  ${(totalDistance / 1000).toFixed(1)}km </p>
@@ -919,7 +924,7 @@ let address_list = [];
 
               
               })  
-            })
+            }) 
           }
         })  
       }
@@ -1013,7 +1018,7 @@ let address_list = [];
 
       <label style = "color: white;"> 
         <input name = "roomType" type = "checkbox" id = "Whole_Unit" value = "전체 렌트"> 전체 렌트 (Whole Unit)
-      </label>
+      </label>                              
       
     </div>
   </div>
