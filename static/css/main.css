@@ -494,13 +494,39 @@ html,body{
 
 .back {
   position: sticky;
-  bottom: 0;
+  bottom: 16px;
   margin-left: auto;
-  display: block;
-  background-color: antiquewhite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f6d8a8, #f2c98d);
+  color: #4b3425;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
   z-index: 99999;
-  width:70px;
-  height:30px;
+  transition: all 0.2s ease;
+}
+
+.back:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.16);
+  background: linear-gradient(135deg, #f8dfb8, #f4cf98);
+}
+
+.back:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.back:focus {
+  outline: 2px solid #c98d4a;
+  outline-offset: 3px;
 }
 
 .content {

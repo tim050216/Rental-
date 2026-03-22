@@ -112,7 +112,7 @@ def get_data():
       
 
     return jsonify(result='success')
-  
+    
 
 @app.route('/give-api', methods = ["GET"])
 
