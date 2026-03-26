@@ -1,60 +1,60 @@
 [
     {
-        "address": " 900 Clark Ave W, Vaughan, ON L4J 8C1",
-        "payment": "3000",
+        "address": "900 Clark Ave W, Vaughan, ON L4J 8C1",
+        "payment": 2000,
         "TypeRoom": "룸 렌트",
         "Utility": "on",
         "depositcheck": "on",
-        "depositfees": "190",
+        "depositfees": 200,
         "introduction": " ",
-        "avaliable_date": "2026-03-27",
+        "avaliable_date": "2026-03-18",
         "gender": "남자",
-        "contact": "647-519-3237",
+        "contact": "Tim04",
         "photos": [
-            "IMG_2295.PNG",
-            "IMG_2300.PNG",
-            "2026-03-21_4.04.17.png"
+            "background_color.png",
+            "balance.png",
+            "based_on_this_course.png"
         ],
         "latitude": 43.803249,
         "longitude": -79.4521989
     },
     {
-        "address": "5120 Yonge St, North York, ON M2N 5N9",
-        "payment": "2000",
+        "address": " 5600 Yonge Street in North York, Toronto",
+        "payment": 3000,
         "TypeRoom": "룸 렌트",
         "Utility": "on",
         "depositcheck": "on",
-        "depositfees": "200",
+        "depositfees": 300,
         "introduction": " ",
         "avaliable_date": "2026-03-26",
         "gender": "남자",
-        "contact": "tim2",
+        "contact": "Tim04",
         "photos": [
-            "2026-03-21_4.16.45.png",
-            "2026-03-21_4.16.50.png"
+            "eart.png",
+            "dd.png",
+            "HTML_.png",
+            "how_to_use_this_.png"
         ],
-        "latitude": 43.7681311,
-        "longitude": -79.4147988
+        "latitude": 0,
+        "longitude": 0
     },
     {
-        "address": "1441 Clark Ave W, Thornhill, ON L4J 7R4",
-        "payment": "1000",
+        "address": "7380 Bathurst St, Thornhill, ON L4J 7M1",
+        "payment": 3000,
         "TypeRoom": "룸 렌트",
         "Utility": "on",
         "depositcheck": "on",
-        "depositfees": "200",
+        "depositfees": 200,
         "introduction": " ",
-        "avaliable_date": "2026-03-21",
-        "gender": "남자",
-        "contact": "tim05",
+        "avaliable_date": "2026-03-26",
+        "gender": null,
+        "contact": "Tim04",
         "photos": [
-            "2026-03-20_5.56.41.png",
-            "2026-03-20_3.41.47.png",
-            "2026-03-21_4.21.18.png",
-            "2026-03-21_4.21.16.png",
-            "2026-03-21_4.21.18_1.png"
+            "balance.png",
+            "d.png",
+            "dunlop.png"
         ],
-        "latitude": 43.8044075,
-        "longitude": -79.4428588
+        "latitude": 43.8545667,
+        "longitude": -79.4603268
     }
 ]

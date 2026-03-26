@@ -3,9 +3,39 @@ import json
 from geopy.geocoders import Nominatim
 import os
 from werkzeug.utils import secure_filename
+import sqlite3
 
 
 app = Flask(__name__)
+
+
+def init_db():
+  conn = sqlite3.connect('my_database.db')
+  cursor = conn.cursor()
+
+  cursor.execute("""
+    CREATE TABLE IF NOT EXISTS rent_list (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      address TEXT,
+      payment INTEGER,
+      type_room TEXT,
+      utility TEXT,
+      depositcheck TEXT,
+      depositfees INTEGER,
+      introduction TEXT,
+      avaliable_date TEXT,
+      gender TEXT,
+      contact TEXT,
+      photos TEXT,
+      latitude REAL,
+      longitude REA
+                 )
+                 
+                 """)
+  
+  conn.commit()
+  conn.close()
+
 
 @app.route('/')
 def index():
@@ -15,7 +45,8 @@ picture_folders = "static/uploads"
 
 if not os.path.exists(picture_folders):
   os.makedirs(picture_folders)
-    
+
+init_db()  
 
 @app.route('/data-api' , methods = ["POST"])
 
@@ -30,11 +61,11 @@ def get_data():
  
   if request.method == "POST":
     addr = request.form.get('address')
-    monthly_fee = request.form.get('monthly_rent')
+    monthly_fee = int(request.form.get('monthly_rent'))
     room_type = request.form.get('room_type')
     utility_fee = request.form.get("utility_included")
     depositcheck = request.form.get('checkdeposit')
-    depositfee = request.form.get('deposit')
+    depositfee = int(request.form.get('deposit'))
     introduction = request.form.get("Introduction")
     avaliable_date = request.form.get("avaliable_date")
     genders = request.form.get("gender")
@@ -110,6 +141,43 @@ def get_data():
     with open(data_path, 'w', encoding = "utf-8") as f:
       json.dump(rent_list, f, ensure_ascii=False, indent = 4)  
       
+    conn = sqlite3.connect('my_database.db')
+    cursor = conn.cursor()
+
+    cursor.execute ("""
+      INSERT INTO rent_list (
+        address,
+        payment,
+        type_room,
+        utility,
+        depositcheck,
+        depositfees,
+        introduction,
+        avaliable_date,
+        gender,
+        contact,
+        photos,
+        latitude,
+        longitude     
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      """ , (
+    addr,
+    monthly_fee,
+    room_type,
+    utility_fee,
+    depositcheck,
+    depositfee,
+    introduction,
+    avaliable_date,
+    genders,
+    contact,
+    json.dumps(images_list, ensure_ascii=False),
+    lat,
+    lon
+    ))
+
+    conn.commit()
+    conn.close()
 
     return jsonify(result='success')
     
