@@ -35,6 +35,18 @@
 </footer>
 
 
+<div id = "report_modal" class = "report_modal">
+
+  <div id = "report_content" class = "report_content">
+    <form id = "report" action = "/report-api" method = "POST">
+
+      
+    </form>
+
+  </div>
+ 
+</div>
+
  <div id = "modal_container" class = "modal_container">
     
   <div class = "modal" id = 'modal'>
@@ -42,6 +54,7 @@
   </div>
 
 </div>
+
 
 <div id = "privates" class = "privates">
   
@@ -250,6 +263,11 @@
 
 </div>
 
+
+
+
+
+
   </div>
 
 </div>
@@ -312,8 +330,6 @@
             <input type="text" name="contact" placeholder="예: 전화번호 및 카카오톡 아이디">
         </div>
         
-
-
         <div class="form-group">
             <label> deposit (CAD)</label>                                               
             <input type="number" name="deposit" placeholder="예:CAD $200">
@@ -332,7 +348,7 @@
           <textarea name = "Introduction" placeholder = "매물에 대한 추가 설명을 자유롭게 적어주세요." > </textarea>
         </div>
 
-    
+
 
    
         
@@ -606,19 +622,35 @@ let rentlist = [];
                 <p> 성별 : ${rent.gender} <p> 
                 <p> 연락처 : ${rent.contact} </p> 
                 <p> 집 소개 : ${rent.introduction}</p> 
-                    
-
-                <button class = "back" id = "back"> 취소 </button>
+                <div class="modal-actions">
+                  <button class="back cancel-btn" id="back"> 취소 </button>
+                  <button class="back report-btn" id="report"> 신고 </button>
+                </div>
               </div>
                 `
-                const close = document.getElementById('back')
 
+    
+                const close = document.getElementById('back');
+                const report_btn = document.getElementById('report');
+                const report_modal = document.getElementById('report_modal');
+              
+               
                 close.addEventListener('click', () => {
                   modal_con.classList.remove('show');
               
-                              
               })
-                 
+
+                report_btn.addEventListener('click', () => {
+                  modal_con.classList.remove('show');
+              
+              })
+                report_btn.addEventListener('click', () => {
+                    report_modal.classList.add('show');
+                })
+ 
+
+              
+                
               
             })       
           
@@ -806,13 +838,8 @@ let rentlist = [];
             // Get the Json list of Payment 
             const payment = data.payment;
             
-            // We only have remove everything except number 
-            const cleanData = payment.replace(/[^0-9-]/g, "");
             
-            // we have to change the payment into integer 
-            const number = Number(cleanData);
-            
-            console.log(`${MinNum} - ${number} - ${MaxNum}`);
+            console.log(`${MinNum} - ${payment} - ${MaxNum}`);
 
             const distance1 = L.latLng([data.latitude, data.longitude]);
                                           
@@ -822,7 +849,7 @@ let rentlist = [];
             const totalDistance = distance1.distanceTo(distance2);
           
             //  the integer number with greater than equal to minimum and less than equal to maximum.
-            const payDiff = MinNum <= number && number <= MaxNum;
+            const payDiff = MinNum <= payment && payment <= MaxNum;
             
             // this is to show close rent list. 유저가 클릭했을때 
             const distDiff = totalDistance <= Km_list;
@@ -910,11 +937,11 @@ let rentlist = [];
                       <p> 성별 : ${data.gender} </p>   
                       <p> 연락처 : ${data.contact} </p> 
                       <p> 집 소개 : ${data.introduction} </p>
-                    
-                        
 
-                      <button class = "back" id = "back"> 취소 </button>
-               
+                      <div class="modal-actions">
+                        <button class="back cancel-btn" id="back"> 취소 </button>
+                        <button class="back report-btn" id="report"> 신고 </button>
+                      </div>
                       `
               const modalClose = document.getElementById('back');
 
@@ -923,7 +950,7 @@ let rentlist = [];
 
 
               
-              })  
+              })
             }) 
           }
         })  
@@ -1034,3 +1061,4 @@ let rentlist = [];
 
 </body>
 </html>
+

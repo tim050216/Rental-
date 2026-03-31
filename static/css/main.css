@@ -413,7 +413,7 @@ html,body{
   position:fixed;
   left: 50%;
   top:50%; 
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -46%) scale(0.97);
   z-index: 9999;
   height: 70%;
   width : min(900px, 80vw);
@@ -428,15 +428,42 @@ html,body{
   opacity: 0;
   pointer-events: none;
   
-  transition : all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 
 }
 
-.privates, .personalInfo, .apply_form{
+
+.report_modal {
+  
   position:fixed;
   left: 50%;
   top:50%; 
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -46%) scale(0.97);
+  z-index: 999999; 
+  height: 90%;
+  width : 30%;
+
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+
+
+  
+  opacity:0;
+  overflow-y: auto;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+
+}
+
+
+.privates, .personalInfo, .apply_form {
+  position:fixed;
+  left: 50%;
+  top:50%; 
+  transform: translate(-50%, -46%) scale(0.97);
   z-index: 9999;
   height: 90%;
   width : 30%;
@@ -450,10 +477,12 @@ html,body{
   opacity:0;
   overflow-y: auto;
   pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
   
-
-
 }
+
+
 
 @media (max-width: 768px) {
   .privates, .personalInfo, .apply_form {
@@ -464,11 +493,20 @@ html,body{
   
 }
 
-.modal_container.show , .privates.show, .personalInfo.show , .apply_form.show {
+.modal_container.show , .privates.show, .personalInfo.show , .apply_form.show, .report_modal.show  {
     opacity : 1;
     pointer-events: auto;
-    transform: translate(-50%, -50%);
-    z-index : 999999;
+    transform: translate(-50%, -50%) scale(1);
+    z-index : 99999;
+}
+
+
+.report_modal.show {
+  opacity : 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+  z-index : 99999999;
+
 }
 
 .image {
@@ -492,31 +530,45 @@ html,body{
   padding-left: 20px;
 }
 
-.back {
+.modal-actions {
   position: sticky;
-  bottom: 16px;
-  margin-left: auto;
+  bottom: 0;
   display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 12px;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0));
+}
+
+.back {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 88px;
+  min-width: 94px;
   height: 40px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f6d8a8, #f2c98d);
-  color: #4b3425;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-  z-index: 99999;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.cancel-btn {
+  background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+  color: #1e293b;
+}
+
+.report-btn {
+  background: linear-gradient(135deg, #fb7185, #ef4444);
+  color: #fff;
 }
 
 .back:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.16);
-  background: linear-gradient(135deg, #f8dfb8, #f4cf98);
 }
 
 .back:active {
@@ -525,8 +577,19 @@ html,body{
 }
 
 .back:focus {
-  outline: 2px solid #c98d4a;
-  outline-offset: 3px;
+  outline: 2px solid #94a3b8;
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .modal-actions {
+    justify-content: center;
+  }
+
+  .back {
+    flex: 1;
+    max-width: 140px;
+  }
 }
 
 .content {
