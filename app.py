@@ -195,7 +195,17 @@ def give_api():
     rent_list = []
     return jsonify(rent_list)
 
-  
+
+
+@app.route('/report-api', methods = ["POST"])
+def report_form():
+
+  report_type = request.form.get('report_type')
+  reason_report = request.form.get('report_reason')
+  date_report = request.form.get('incident_date')
+
+  print(report_type)
+
 
 if __name__ == "__main__":
   app.run(host="127.0.0.1", port=8000, debug=True)  

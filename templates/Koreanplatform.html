@@ -38,9 +38,39 @@
 <div id = "report_modal" class = "report_modal">
 
   <div id = "report_content" class = "report_content">
-    <form id = "report" action = "/report-api" method = "POST">
+    <form id = "report_id" action = "/report-api" method = "POST">
+    
+    <div class = "report_form">
+      <label> 신고 유형 </label>
+      <select name = "report_type" id = "report type" required>
+        <option value="">선택해주세요</option>
+        <option value="fake_listing">허위 매물</option>
+        <option value="scam_suspected">사기 의심</option>
+        <option value="duplicate_post">중복 게시글</option>
+        <option value="inappropriate_content">부적절한 내용</option>
+        <option value="abusive_behavior">욕설/괴롭힘</option>
+        <option value="false_information">허위 정보 기재</option>
+        <option value="no_response">연락 두절</option>
+        <option value="other">기타</option> 
+      </select>
+    </div>
+
+
+
+      <div class = "report_form">
+        <label> 상세 신고 내용 </label>
+        <input type = "text" name = "report_reason" placeholder = 무슨 일이 있었는지 구체적으로 적어주세요. 예: 게시글 내용과 실제 조건이 다르거나, 계약금 요구 후 연락이 끊겼습니다.">
+      </div>
+
+      <div class="report_form">
+        <label for="incident_date">문제가 발생한 날짜 (선택)</label>
+        <input type="date" name="incident_date" id="incident_date">
+      </div>
+      
+      <button id = 'submit' onclick = "report_submit()"> 요청하기 </button>
 
       
+
     </form>
 
   </div>
@@ -492,6 +522,27 @@ getGPS((lat, lon) => {
       picture_files.value = " ";
     }) 
   
+  
+
+    function report_submit() {
+
+      const all_report = document.querySelector("#report_id")
+  
+      const reform = new FormData(all_report)
+
+      const newArr = Array.from(reform.entries())
+
+      console.log(newArr)
+    
+    }AllCircles
+ 
+  
+
+
+
+
+
+
 
 
 console.log('-----콘솔 입력창입니다------');
@@ -524,6 +575,9 @@ let address_list = [];
         }
       }) 
           
+  
+      
+
         fetch('/data-api', {
           method: "POST",
           body: newForm   
@@ -543,7 +597,17 @@ let address_list = [];
    console.log("")
   console.log(address_list)
       
-    
+
+
+
+ 
+
+
+
+
+
+
+
 
 let rentlist = [];
 
@@ -653,7 +717,7 @@ let rentlist = [];
                 
               
             })       
-          
+        
           }; 
         
           
