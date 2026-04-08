@@ -28,10 +28,12 @@ def init_db():
       contact TEXT,
       photos TEXT,
       latitude REAL,
-      longitude REA
+      longitude REAL,
+      status TEXT DEFAULT 'pending'
+      
                  )
                  
-                 """)
+                 """) 
   
   conn.commit()
   conn.close()
@@ -123,11 +125,13 @@ def get_data():
       'contact' : contact,
       'photos' : images_list,
       'latitude' : lat,
-      'longitude' : lon
-    }
+      'longitude' : lon,
+      'status' : "pending"
+    }   
 
-    data_path = "rent_lists.json"
-  
+    data_path = "before_rent_lists.json"
+
+
     if os.path.exists(data_path):
       with open(data_path, 'r' , encoding = 'utf-8') as f:
         rent_list = json.load(f)
@@ -158,8 +162,10 @@ def get_data():
         contact,
         photos,
         latitude,
-        longitude     
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        longitude  
+        status
+                
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       """ , (
     addr,
     monthly_fee,
@@ -173,7 +179,8 @@ def get_data():
     contact,
     json.dumps(images_list, ensure_ascii=False),
     lat,
-    lon
+    lon,
+    'pending'
     ))
 
     conn.commit()
@@ -183,17 +190,10 @@ def get_data():
     
 
 @app.route('/give-api', methods = ["GET"])
-
 def give_api():
-  if os.path.exists('rent_lists.json'):
-
-    with open('rent_lists.json', 'r', encoding = "utf-8") as f: 
-      rent_list = json.load(f)  
-    return jsonify(rent_list)
+  conn = sqlite3.connect('my_database.db')
   
-  else:
-    rent_list = []
-    return jsonify(rent_list)
+  
 
 
 
@@ -209,3 +209,4 @@ def report_form():
 
 if __name__ == "__main__":
   app.run(host="127.0.0.1", port=8000, debug=True)  
+

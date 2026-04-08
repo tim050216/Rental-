@@ -59,7 +59,7 @@
 
       <div class = "report_form">
         <label> 상세 신고 내용 </label>
-        <input type = "text" name = "report_reason" placeholder = 무슨 일이 있었는지 구체적으로 적어주세요. 예: 게시글 내용과 실제 조건이 다르거나, 계약금 요구 후 연락이 끊겼습니다.">
+        <textarea name = "report_reason" rows = "5" placeholder = "무슨 일이 있었는지 구체적으로 적어주세요. 예: 게시글 내용과 실제 조건이 다르거나, 계약금 요구 후 연락이 끊겼습니다."></textarea>
       </div>
 
       <div class="report_form">
@@ -337,7 +337,7 @@
         
 
         <div class = "check">
-          <labeel class = "checkbox-group">
+          <label class = "checkbox-group">
             <input type = "checkbox" name = "checkdeposit">
             <span> deposit 포함 여부 </span>
           </label>
@@ -345,8 +345,14 @@
 
         <div class = "gender">
           <label> 성별 </label>
-          <input type = "checkbox" value = "남자" name = "gender"> 남자
-          <input type = "checkbox" value = "여자" name = "gender" > 여자 
+          <label class = "checkbox-group">
+            <input type = "checkbox" value = "남자" name = "gender">
+            <span>남자</span>
+          </label>
+          <label class = "checkbox-group">
+            <input type = "checkbox" value = "여자" name = "gender" >
+            <span>여자</span>
+          </label>
         </div>
 
         <div class = "date_avaliable">
@@ -575,14 +581,12 @@ let address_list = [];
         }
       }) 
           
-  
-      
 
         fetch('/data-api', {
           method: "POST",
           body: newForm   
-        })  
-
+        })    
+          
         .then((res) => {
           return res.json()
         }) 
@@ -592,7 +596,7 @@ let address_list = [];
             window.location.href = "/";
           }
         })
-      }   
+      }     
 
    console.log("")
   console.log(address_list)

@@ -1,0 +1,39 @@
+[
+    {
+        "address": "900 Clark Ave W, Vaughan, ON L4J 8C1",
+        "payment": 3000,
+        "TypeRoom": "룸 렌트",
+        "Utility": "on",
+        "depositcheck": null,
+        "depositfees": 300,
+        "introduction": " ",
+        "avaliable_date": "2026-04-15",
+        "gender": "남자",
+        "contact": "Tim04",
+        "photos": [
+            "GeoTrail.png",
+            "coding.png"
+        ],
+        "latitude": 43.803249,
+        "longitude": -79.4521989
+    },
+    {
+        "address": " 5600 Yonge Street in North York, Toronto",
+        "payment": 3000,
+        "TypeRoom": "룸 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": 3000,
+        "introduction": " ",
+        "avaliable_date": "2026-04-14",
+        "gender": "남자",
+        "contact": "Tim04",
+        "photos": [
+            "can_I_apply.png",
+            "Cap.png"
+        ],
+        "latitude": 0,
+        "longitude": 0,
+        "status": "pending"
+    }
+]
