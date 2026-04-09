@@ -1,23 +1,5 @@
 [
     {
-        "address": "900 Clark Ave W, Vaughan, ON L4J 8C1",
-        "payment": 3000,
-        "TypeRoom": "룸 렌트",
-        "Utility": "on",
-        "depositcheck": null,
-        "depositfees": 300,
-        "introduction": " ",
-        "avaliable_date": "2026-04-15",
-        "gender": "남자",
-        "contact": "Tim04",
-        "photos": [
-            "GeoTrail.png",
-            "coding.png"
-        ],
-        "latitude": 43.803249,
-        "longitude": -79.4521989
-    },
-    {
         "address": " 5600 Yonge Street in North York, Toronto",
         "payment": 3000,
         "TypeRoom": "룸 렌트",
@@ -35,5 +17,131 @@
         "latitude": 0,
         "longitude": 0,
         "status": "pending"
+    },
+    {
+        "address": "",
+        "payment": 2000,
+        "TypeRoom": "룸 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": 200,
+        "introduction": " ",
+        "avaliable_date": "2026-04-22",
+        "gender": "남자",
+        "contact": "Tim04",
+        "photos": [
+            "2026-04-08_113014.png",
+            "Screenshot_3.png",
+            "Screenshot_5.png"
+        ],
+        "latitude": 0,
+        "longitude": 0
+    },
+    {
+        "address": "900 Clark Ave W, Vaughan, ON L4J 8C1",
+        "payment": 3000,
+        "TypeRoom": "룸 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": 3000,
+        "introduction": " ",
+        "avaliable_date": "2026-04-16",
+        "gender": "남자",
+        "contact": "Tim04",
+        "photos": [
+            "Screenshot_2025-07-13_230510.png",
+            "Screenshot_2025-07-21_202037.png"
+        ],
+        "latitude": 43.803249,
+        "longitude": -79.4521989
+    },
+    {
+        "address": "900 Clark Ave W, Vaughan, ON L4J 8C1",
+        "payment": 3000,
+        "TypeRoom": "룸 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": 300,
+        "introduction": " ",
+        "avaliable_date": "2026-04-23",
+        "gender": "남자",
+        "contact": "Tim04",
+        "photos": [
+            "Screenshot_2025-07-11_223216.png",
+            "Screenshot_2025-07-11_223356.png"
+        ],
+        "latitude": 43.803249,
+        "longitude": -79.4521989
+    },
+    {
+        "address": "7380 Bathurst St, Thornhill, ON L4J 7M1",
+        "payment": 3000,
+        "TypeRoom": "전체 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": 3000,
+        "introduction": " ",
+        "avaliable_date": "2026-04-18",
+        "gender": "남자",
+        "contact": "Tim10",
+        "photos": [
+            "Screenshot_2025-07-21_202037.png",
+            "Screenshot_2025-07-11_223356.png"
+        ],
+        "latitude": 43.8545667,
+        "longitude": -79.4603268
+    },
+    {
+        "address": "7380 Bathurst St, Thornhill, ON L4J 7M1",
+        "payment": 3000,
+        "TypeRoom": "전체 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": 3000,
+        "introduction": " ",
+        "avaliable_date": "2026-04-18",
+        "gender": "남자",
+        "contact": "Tim10",
+        "photos": [
+            "Screenshot_2025-07-21_202037.png",
+            "Screenshot_2025-07-11_223356.png"
+        ],
+        "latitude": 43.8545667,
+        "longitude": -79.4603268
+    },
+    {
+        "address": "900 Clark Ave W, Vaughan, ON L4J 8C1",
+        "payment": 3000,
+        "TypeRoom": "룸 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": 297,
+        "introduction": " ",
+        "avaliable_date": "2026-04-16",
+        "gender": "남자",
+        "contact": "Tim04",
+        "photos": [
+            "Screenshot_2025-07-11_223356.png",
+            "Screenshot_2025-08-21_180546.png"
+        ],
+        "latitude": 43.803249,
+        "longitude": -79.4521989
+    },
+    {
+        "address": " 5600 Yonge Street in North York, Toronto",
+        "payment": 3000,
+        "TypeRoom": "룸 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": 300,
+        "introduction": " ",
+        "avaliable_date": "2026-04-24",
+        "gender": "남자",
+        "contact": "Tim04",
+        "photos": [
+            "Screenshot_2025-07-11_223216.png"
+        ],
+        "latitude": 0,
+        "longitude": 0
     }
 ]

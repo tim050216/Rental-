@@ -55,26 +55,26 @@ init_db()
 # when we get the information from the HTML 
 def get_data():
   
-  images_list = []
-  # this is to avoid error 
-  lat = 0 
-  lon = 0
+  try:
+    images_list = []
+    # this is to avoid error 
+    lat = 0 
+    lon = 0
 
- 
-  if request.method == "POST":
-    addr = request.form.get('address')
-    monthly_fee = int(request.form.get('monthly_rent'))
-    room_type = request.form.get('room_type')
-    utility_fee = request.form.get("utility_included")
-    depositcheck = request.form.get('checkdeposit')
-    depositfee = int(request.form.get('deposit'))
-    introduction = request.form.get("Introduction")
-    avaliable_date = request.form.get("avaliable_date")
-    genders = request.form.get("gender")
-    contact = request.form.get('contact')
-    images = request.files.getlist("room_photos") 
+
+    if request.method == "POST":
+      addr = request.form.get('address')
+      monthly_fee = int(request.form.get('monthly_rent'))
+      room_type = request.form.get('room_type')
+      utility_fee = request.form.get("utility_included")
+      depositcheck = request.form.get('checkdeposit')
+      depositfee = int(request.form.get('deposit'))
+      introduction = request.form.get("Introduction")
+      avaliable_date = request.form.get("avaliable_date")
+      genders = request.form.get("gender")
+      contact = request.form.get('contact')
+      images = request.files.getlist("room_photos") 
    
-    
     print("addr raw : " + repr(addr))
 
     geolocator = Nominatim(user_agent = "project_for_Canada")
@@ -126,13 +126,14 @@ def get_data():
       'photos' : images_list,
       'latitude' : lat,
       'longitude' : lon,
-      'status' : "pending"
+     
     }   
 
     data_path = "before_rent_lists.json"
 
 
     if os.path.exists(data_path):
+      
       with open(data_path, 'r' , encoding = 'utf-8') as f:
         rent_list = json.load(f)
 
@@ -162,11 +163,11 @@ def get_data():
         contact,
         photos,
         latitude,
-        longitude  
+        longitude,  
         status
                 
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      """ , (
+      """ ,(
     addr,
     monthly_fee,
     room_type,
@@ -187,15 +188,40 @@ def get_data():
     conn.close()
 
     return jsonify(result='success')
-    
+  
+  except Exception as e:
+    print(f"Error in get_data: {e}")
+    return jsonify(result='error', message=str(e)), 500
+
 
 @app.route('/give-api', methods = ["GET"])
 def give_api():
+  
   conn = sqlite3.connect('my_database.db')
-  
-  
+ 
+  conn.row_factory = sqlite3.Row
+
+  cursor = conn.cursor()
 
 
+  
+  cursor.execute("""
+    SELECT * FROM rent_list WHERE status = 'approved'
+                 
+                 """)
+  
+  rows = cursor.fetchall()
+  conn.close()
+
+  rent_lists = []
+
+  for row in rows:
+      rent_lists.append(dict(row))
+
+  return jsonify(rent_lists)
+
+
+  
 
 @app.route('/report-api', methods = ["POST"])
 def report_form():

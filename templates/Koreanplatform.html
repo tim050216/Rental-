@@ -540,17 +540,8 @@ getGPS((lat, lon) => {
 
       console.log(newArr)
     
-    }AllCircles
+    }
  
-  
-
-
-
-
-
-
-
-
 console.log('-----콘솔 입력창입니다------');
  
 let address_list = [];
@@ -564,12 +555,11 @@ let address_list = [];
 
       const newForm = new FormData(rentForm);
 
-      // 먼저 선택된 이미지들을 FormData에 추가합니다.
+
       List_images.forEach((image) => {
         newForm.append('room_photos', image);
       })
-      
-      // 디버그: FormData 내용 확인 (파일은 이름과 크기 출력)
+ 
       const arr = Array.from(newForm.entries());
         
       arr.forEach(([key,value]) => {
@@ -588,34 +578,33 @@ let address_list = [];
         })    
           
         .then((res) => {
+          if (!res.ok) {
+            throw new Error(`Server error: ${res.status}`)
+          }
           return res.json()
         }) 
 
         .then ((json) => { 
           if (json.result == "success") {
+            alert("매물 등록이 완료되었습니다!");
             window.location.href = "/";
+          } else {
+            alert("에러: " + (json.message || "알 수 없는 오류"));
           }
         })
-      }     
+        .catch((error) => {
+          console.error("Fetch error:", error);
+          alert("요청 실패: " + error.message);
+        })
+      }      
 
    console.log("")
   console.log(address_list)
       
 
-
-
- 
-
-
-
-
-
-
-
-
 let rentlist = [];
-
-    fetch('/give-api')
+    
+  fetch('/give-api')
       //then we convert them into json file.
     .then((res1) => { 
          return res1.json()
