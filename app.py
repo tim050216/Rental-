@@ -60,6 +60,8 @@ def get_data():
     # this is to avoid error 
     lat = 0 
     lon = 0
+    monthly_fee = 0
+    depositfee = 0 
 
 
     if request.method == "POST":
@@ -75,8 +77,6 @@ def get_data():
       contact = request.form.get('contact')
       images = request.files.getlist("room_photos") 
    
-    print("addr raw : " + repr(addr))
-
     geolocator = Nominatim(user_agent = "project_for_Canada")
 
     try:
@@ -193,6 +193,33 @@ def get_data():
     print(f"Error in get_data: {e}")
     return jsonify(result='error', message=str(e)), 500
 
+@app.route("/admin/login")
+def admin():
+  return render_template('admin_login.html')
+
+@app.route("/admin/dashbord")
+def admin_dashbord():
+  
+  return render_template("admin_dashbord.html")
+
+
+
+
+
+@app.route("/admin-login", methods = ["POST"]) 
+def admin_login():
+
+  data = request.get_json()
+
+  username = data.get('username')
+  password = data.get('password')
+  
+  if username == "yk0216" and password == "kwon36270216":
+    return jsonify({"result" : "success"})
+  
+  else:
+    return jsonify({"result" : "error"}), 401
+
 
 @app.route('/give-api', methods = ["GET"])
 def give_api():
@@ -202,14 +229,11 @@ def give_api():
   conn.row_factory = sqlite3.Row
 
   cursor = conn.cursor()
-
-
   
   cursor.execute("""
     SELECT * FROM rent_list WHERE status = 'approved'
                  
                  """)
-  
   rows = cursor.fetchall()
   conn.close()
 
@@ -219,9 +243,6 @@ def give_api():
       rent_lists.append(dict(row))
 
   return jsonify(rent_lists)
-
-
-  
 
 @app.route('/report-api', methods = ["POST"])
 def report_form():

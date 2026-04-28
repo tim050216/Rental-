@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1> 관리자 승인 </h1>
+    <input type = "text"  id = "username" placeholder = "Username">
+    <input type = "password" id = "password" placeholder = "password">
+    <button onclick = "login()"> login </button>
+
+
+<script> 
+async function login() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    
+    await fetch("/admin-login", {
+        method : "POST",
+        headers : {'Content-Type' : 'application/json'},
+        body : JSON.stringify({"username":username, "password": password})
+    
+    })
+
+    .then((res) => {
+       return res.json()
+    }) 
+
+    .then((result) => {
+        if (result.result === "success") {
+            window.location.href = "/admin/dashbord"
+        }   
+    }) 
+
+    
+    
+
+
+
+
+}
+
+
+
+
+</script>
+
+
+    
+</body>
+</html>
