@@ -5,9 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 </head>
-<body>  
-<h1>  </h1>
 
+
+<body>  
+
+<div id="list"></div>
+
+<script> 
+
+fetch('/admin/pending')
+  .then((res) => {
+    return res.json();
+  })
+  .then((result) => {
+    console.log(result);
+
+    const list = document.getElementById('list');
+    list.innerHTML = '';
+
+    result.forEach((item) => {
+      const div = document.createElement('div');
+      div.innerHTML = `
+        <p>ID: ${item.id}</p>
+        <p>주소: ${item.address}</p>
+        <p>가격: ${item.payment}</p>
+        <button onclick="approveItem(${item.id})">Approve</button>
+      `;
+      list.appendChild(div);
+    });
+  })
+  .catch((error) => {
+    console.error('error:', error);
+  });
+
+
+
+
+
+
+
+
+
+</script>
 
     
 </body>

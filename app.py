@@ -206,7 +206,7 @@ def admin_dashbord():
 
 
 
-@app.route("/admin-login", methods = ["POST"]) 
+@app.route("/admin-login", mehods = ["POST"]) 
 def admin_login():
 
   data = request.get_json()
@@ -219,6 +219,33 @@ def admin_login():
   
   else:
     return jsonify({"result" : "error"}), 401
+
+
+
+
+@app.route("/admin/pending", methods = ['GET'])
+def admin_pending():
+  
+  conn = sqlite3.connect('my_database.db')  
+
+  conn.row_factory = sqlite3.Row
+
+  cursor = conn.cursor()
+
+  cursor.execute(
+    """
+      SELECT * FROM rent_list
+      WHERE status = "pending"
+      ORDER BY id DESC
+
+   """
+  )
+
+  rows = cursor.fetchall()
+  conn.close()
+
+  pending_list = [dict(row) for row in rows]
+  return jsonify(pending_list)
 
 
 @app.route('/give-api', methods = ["GET"])
@@ -243,6 +270,9 @@ def give_api():
       rent_lists.append(dict(row))
 
   return jsonify(rent_lists)
+
+
+
 
 @app.route('/report-api', methods = ["POST"])
 def report_form():
