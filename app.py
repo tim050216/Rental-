@@ -26,6 +26,8 @@ def init_db():
       avaliable_date TEXT,
       gender TEXT,
       contact TEXT,
+      phone_number TEXT,
+      in_person_viewing TEXT,
       photos TEXT,
       latitude REAL,
       longitude REAL,
@@ -36,6 +38,23 @@ def init_db():
                  """) 
   
   conn.commit()
+
+  cursor.execute("PRAGMA table_info(rent_list)")
+  columns = {row[1] for row in cursor.fetchall()}
+
+  if 'status' not in columns:
+    cursor.execute("ALTER TABLE rent_list ADD COLUMN status TEXT DEFAULT 'pending'") 
+    cursor.execute("UPDATE rent_list SET status = 'pending' WHERE status IS NULL")
+    conn.commit()
+
+  if 'phone_number' not in columns:
+    cursor.execute("ALTER TABLE rent_list ADD COLUMN phone_number TEXT")
+    conn.commit()
+
+  if 'in_person_viewing' not in columns:
+    cursor.execute("ALTER TABLE rent_list ADD COLUMN in_person_viewing TEXT")
+    conn.commit()
+
   conn.close()
 
 
@@ -75,6 +94,7 @@ def get_data():
       avaliable_date = request.form.get("avaliable_date")
       genders = request.form.get("gender")
       contact = request.form.get('contact')
+      in_person_viewing = request.form.get('in_person_viewing')
       images = request.files.getlist("room_photos") 
    
     geolocator = Nominatim(user_agent = "project_for_Canada")
@@ -123,6 +143,7 @@ def get_data():
       'avaliable_date' : avaliable_date,
       'gender' : genders,
       'contact' : contact,
+      'in_person_viewing' : in_person_viewing,
       'photos' : images_list,
       'latitude' : lat,
       'longitude' : lon,
@@ -161,12 +182,13 @@ def get_data():
         avaliable_date,
         gender,
         contact,
+        in_person_viewing,
         photos,
         latitude,
         longitude,  
         status
                 
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       """ ,(
     addr,
     monthly_fee,
@@ -178,6 +200,7 @@ def get_data():
     avaliable_date,
     genders,
     contact,
+    in_person_viewing,
     json.dumps(images_list, ensure_ascii=False),
     lat,
     lon,
@@ -206,7 +229,7 @@ def admin_dashbord():
 
 
 
-@app.route("/admin-login", mehods = ["POST"]) 
+@app.route("/admin-login", methods = ["POST"]) 
 def admin_login():
 
   data = request.get_json()
@@ -245,7 +268,32 @@ def admin_pending():
   conn.close()
 
   pending_list = [dict(row) for row in rows]
+  
   return jsonify(pending_list)
+
+@app.route("/admin/approve/<int:item_id>", methods=["POST"])
+def admin_approve(item_id):
+  
+  conn = sqlite3.connect('my_database.db')
+  cursor = conn.cursor()
+
+  cursor.execute(
+    """
+      UPDATE rent_list
+      SET status = 'approved'
+      WHERE id = ? AND status = 'pending'
+    """,
+    (item_id,)
+  )
+
+  conn.commit()
+  updated_rows = cursor.rowcount
+  conn.close()
+
+  if updated_rows == 0:
+    return jsonify({"result": "error", "message": "Item not found or already approved"}), 404
+
+  return jsonify({"result": "success", "id": item_id})
 
 
 @app.route('/give-api', methods = ["GET"])
@@ -267,7 +315,14 @@ def give_api():
   rent_lists = []
 
   for row in rows:
-      rent_lists.append(dict(row))
+      rent_item = dict(row)
+
+      try:
+        rent_item["photos"] = json.loads(rent_item["photos"]) if rent_item["photos"] else []
+      except (TypeError, json.JSONDecodeError):
+        rent_item["photos"] = []
+
+      rent_lists.append(rent_item)
 
   return jsonify(rent_lists)
 

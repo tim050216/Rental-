@@ -1,53 +1,354 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      background: #f4f6f8;
+      font-family: Arial, sans-serif;
+      color: #222;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 32px;
+      color: #1f2937;
+    }
+
+    #list {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    #list > div {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e5e7eb;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #list > div:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+    }
+
+    #list p {
+      margin: 8px 0;
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    #list p:first-child {
+      font-weight: bold;
+      font-size: 18px;
+      color: #111827;
+    }
+
+    .photo-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    #list img {
+      width: 180px;
+      height: 135px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      cursor: zoom-in;
+    }
+
+    button {
+      margin-top: 16px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 24, 39, 0.92);
+      z-index: 9999;
+      padding: 24px;
+    }
+
+    .photo-modal.open {
+      display: flex;
+    }
+
+    .photo-modal-content {
+      position: relative;
+      width: min(92vw, 1200px);
+      height: min(88vh, 900px);
+      background: #111827;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .photo-toolbar {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .photo-tool-btn {
+      margin: 0;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+    }
+
+    .photo-tool-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .photo-stage {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-stage img {
+      width: auto;
+      height: auto;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      border: none;
+      border-radius: 12px;
+      transform-origin: center center;
+      transition: transform 0.15s ease;
+      cursor: zoom-in;
+    }
+
+    .photo-hint {
+      position: absolute;
+      left: 20px;
+      bottom: 16px;
+      color: #e5e7eb;
+      font-size: 14px;
+      z-index: 2;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      #list {
+        grid-template-columns: 1fr;
+      }
+
+      #list img {
+        width: 140px;
+        height: 105px;
+      }
+
+      .photo-modal {
+        padding: 10px;
+      }
+
+      .photo-modal-content {
+        width: 100%;
+        height: 82vh;
+      }
+    }
+  </style>
 </head>
+<body>
+  <h1>Pending Room List</h1>
+  <div id="list"></div>
 
+  <div id="photoModal" class="photo-modal">
+    <div class="photo-modal-content">
+      <div class="photo-toolbar">
+        <button type="button" class="photo-tool-btn" id="zoomOutBtn">-</button>
+        <button type="button" class="photo-tool-btn" id="zoomInBtn">+</button>
+        <button type="button" class="photo-tool-btn" id="resetZoomBtn">Reset</button>
+        <button type="button" class="photo-tool-btn" id="closeModalBtn">Close</button>
+      </div>
+      <div class="photo-stage" id="photoStage">
+        <img id="modalImage" src="" alt="enlarged room photo">
+      </div>
+      <div class="photo-hint">Click image or use mouse wheel to zoom</div>
+    </div>
+  </div>
 
-<body>  
+  <script>
+    const photoModal = document.getElementById('photoModal');
+    const modalImage = document.getElementById('modalImage');
+    const photoStage = document.getElementById('photoStage');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const resetZoomBtn = document.getElementById('resetZoomBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    let zoomLevel = 1;
 
-<div id="list"></div>
+    function applyZoom() {
+      modalImage.style.transform = `scale(${zoomLevel})`;
+    }
 
-<script> 
+    function openPhotoModal(src) {
+      modalImage.src = src;
+      zoomLevel = 1;
+      applyZoom();
+      photoStage.scrollTop = 0;
+      photoStage.scrollLeft = 0;
+      photoModal.classList.add('open');
+    }
 
-fetch('/admin/pending')
-  .then((res) => {
-    return res.json();
-  })
-  .then((result) => {
-    console.log(result);
+    function closePhotoModal() {
+      photoModal.classList.remove('open');
+      modalImage.src = '';
+    }
 
-    const list = document.getElementById('list');
-    list.innerHTML = '';
+    function changeZoom(amount) {
+      zoomLevel = Math.min(8, Math.max(0.5, zoomLevel + amount));
+      applyZoom();
+    }
 
-    result.forEach((item) => {
-      const div = document.createElement('div');
-      div.innerHTML = `
-        <p>ID: ${item.id}</p>
-        <p>주소: ${item.address}</p>
-        <p>가격: ${item.payment}</p>
-        <button onclick="approveItem(${item.id})">Approve</button>
-      `;
-      list.appendChild(div);
+    zoomInBtn.addEventListener('click', () => changeZoom(0.4));
+    zoomOutBtn.addEventListener('click', () => changeZoom(-0.4));
+    resetZoomBtn.addEventListener('click', () => {
+      zoomLevel = 1;
+      applyZoom();
     });
-  })
-  .catch((error) => {
-    console.error('error:', error);
-  });
+    closeModalBtn.addEventListener('click', closePhotoModal);
+
+    photoModal.addEventListener('click', (event) => {
+      if (event.target === photoModal) {
+        closePhotoModal();
+      }
+    });
+
+    modalImage.addEventListener('click', () => {
+      changeZoom(0.5);
+    });
+
+    photoStage.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      changeZoom(event.deltaY < 0 ? 0.25 : -0.25);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (!photoModal.classList.contains('open')) {
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        closePhotoModal();
+      }
+    });
+
+    function loadPendingItems() {
+      fetch('/admin/pending')
+        .then((res) => res.json())
+        .then((result) => {
+          const list = document.getElementById('list');
+          list.innerHTML = '';
+
+          result.forEach((item) => {
+            const photos = JSON.parse(item.photos || '[]');
+
+            const div = document.createElement('div');
+            div.innerHTML = `
+              <p>ID: ${item.id}</p>
+              <p>Address: ${item.address}</p>
+              <p>Monthly Rent: ${item.payment}</p>
+              <p>Room Type: ${item.type_room}</p>
+              <p>Utility: ${item.utility}</p>
+              <p>Deposit Check: ${item.depositcheck}</p>
+              <p>Deposit Fees: ${item.depositfees}</p>
+              <p>Introduction: ${item.introduction}</p>
+              <p>Available Date: ${item.avaliable_date}</p>
+              <p>Gender: ${item.gender}</p>
+              <p>Contact: ${item.contact}</p>
+              <p>In-person Viewing: ${item.in_person_viewing || 'Not provided'}</p>
+              <p>Latitude: ${item.latitude}</p>
+              <p>Longitude: ${item.longitude}</p>
+              <p>Status: ${item.status}</p>
+              <div class="photo-list">
+                ${photos.map(photo => `<img src="/static/uploads/${photo}" alt="room photo" onclick="openPhotoModal('/static/uploads/${photo}')">`).join('')}
+              </div>
+              <button onclick="approveItem(${item.id})">Approve</button>
+            `;
+            list.appendChild(div);
+          }); 
+        })
+        .catch((error) => {
+          console.error('Failed to load pending items:', error);
+        });
+    }
 
 
+    function approveItem(id) {
+      fetch(`/admin/approve/${id}`, {
+        method : "POST"
+      })
 
+      .then((res) => {
+        if(!res.ok) {
+          throw new Error(`Approve failed : ${res.status}`);
+        }
+        
+        else {
+          return res.json();
+        }
+      })  
 
+      .then(() => {
+        loadPendingItems();
+      
+      })
 
+      .catch((error) => {
+        console.log("Approve error: ", error)
+      
 
+      }) 
+    }
 
+    loadPendingItems();
+ 
 
-
-</script>
-
-    
+  </script>
 </body>
 </html>
