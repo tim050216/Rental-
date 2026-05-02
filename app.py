@@ -37,6 +37,19 @@ def init_db():
                  
                  """) 
   
+  cursor.execute("""
+      CREATE TABLE IF NOT EXISTS report_api (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        report_type TEXT,
+        report_reason TEXT,
+        incident_date TEXT
+                  )    
+        
+                  """)
+
+
+
+
   conn.commit()
 
   cursor.execute("PRAGMA table_info(rent_list)")
@@ -327,18 +340,43 @@ def give_api():
   return jsonify(rent_lists)
 
 
+@app.route("/report-api", methods = ["POST"])
+def report_api():
+  data = request.get_json(silent=True)
 
+  if data is None:
+    data = request.form
 
-@app.route('/report-api', methods = ["POST"])
-def report_form():
+  type_report = data.get('report_type')
+  reason_report = data.get('report_reason')
+  incident_date = data.get('incident_date')
 
-  report_type = request.form.get('report_type')
-  reason_report = request.form.get('report_reason')
-  date_report = request.form.get('incident_date')
+  if not type_report:
+    return jsonify({"result": "error", "message": "report_type is required"}), 400
 
-  print(report_type)
+  conn = sqlite3.connect('my_database.db') 
+  cursor = conn.cursor()
+  
+  cursor.execute("""
+    INSERT INTO report_api (
+      report_type,
+      report_reason,
+      incident_date                            
+          ) VALUES (?, ?, ?)              
+   """, (
+      
+      type_report,
+      reason_report,
+      incident_date
+
+   )
+   )
+
+  conn.commit()
+  conn.close()
+
+  return jsonify({"result": "success"})
 
 
 if __name__ == "__main__":
   app.run(host="127.0.0.1", port=8000, debug=True)  
-

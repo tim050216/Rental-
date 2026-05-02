@@ -42,7 +42,7 @@
     
     <div class = "report_form">
       <label> 신고 유형 </label>
-      <select name = "report_type" id = "report type" required>
+      <select name = "report_type" id = "report_type" required>
         <option value="">선택해주세요</option>
         <option value="fake_listing">허위 매물</option>
         <option value="scam_suspected">사기 의심</option>
@@ -59,7 +59,7 @@
 
       <div class = "report_form">
         <label> 상세 신고 내용 </label>
-        <textarea name = "report_reason" rows = "5" placeholder = "무슨 일이 있었는지 구체적으로 적어주세요. 예: 게시글 내용과 실제 조건이 다르거나, 계약금 요구 후 연락이 끊겼습니다."></textarea>
+        <textarea id = "report_reason" name = "report_reason" rows = "5" placeholder = "무슨 일이 있었는지 구체적으로 적어주세요. 예: 게시글 내용과 실제 조건이 다르거나, 계약금 요구 후 연락이 끊겼습니다."></textarea>
       </div>
 
       <div class="report_form">
@@ -67,7 +67,7 @@
         <input type="date" name="incident_date" id="incident_date">
       </div>
       
-      <button id = 'submit' onclick = "report_submit()"> 요청하기 </button>
+      <button id = 'submit' type = "submit"> 요청하기 </button>
 
       
 
@@ -628,7 +628,8 @@ getGPS((lat, lon) => {
   
   
 
-    function report_submit() {
+    function report_submit(event) {
+      event.preventDefault();
 
       const all_report = document.querySelector("#report_id")
   
@@ -636,9 +637,38 @@ getGPS((lat, lon) => {
 
       const newArr = Array.from(reform.entries())
 
-      console.log(newArr)
-    
+      newArr.forEach(([key,value]) => {
+        console.log(`key : ${key}, value : ${value}`)
+      }) 
+
+      const report_type = document.getElementById('report_type').value
+      const reason_report= document.getElementById('report_reason').value
+      const date_incident = document.getElementById('incident_date').value
+      
+
+      fetch("/report-api", {
+        method : "POST",
+        headers : {"Content-Type" : "application/json"},
+        body: JSON.stringify({
+              report_type : report_type,
+              report_reason : reason_report,
+              incident_date : date_incident
+        })
+      })
+
+      .then((res) => {
+        return res.json()
+      })
+      
+      .then((data) => {
+        if (data.result == "success") {
+          alert('성공적으로 신고 요청이 되었습니다');
+          all_report.reset();
+        }
+      }) 
     }
+
+  
  
 console.log('-----콘솔 입력창입니다------');
  
@@ -661,6 +691,8 @@ reportActionRow.appendChild(reportSubmitButton);
 reportCancelButton.addEventListener('click', () => {
   reportModal.classList.remove('show');
 });
+
+reportForm.addEventListener('submit', report_submit);
 
 let address_list = [];
 
@@ -1245,4 +1277,3 @@ let rentlist = [];
 
 </body>
 </html>
-
