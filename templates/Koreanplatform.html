@@ -1179,7 +1179,22 @@ let rentlist = [];
 
 </script> 
 
-<sidebar class="Sidebar"> 
+<sidebar class="Sidebar" id="filterSheet"> 
+  <button
+    type="button"
+    class="filterSheetToggle"
+    id="filterSheetToggle"
+    aria-controls="filterSheet"
+    aria-expanded="false"
+    aria-label="필터 패널 열기"
+  >
+    <span class="filterHandleLines" aria-hidden="true">
+      <span></span>
+      <span></span>
+    </span>
+    <span class="filterHandleHint">필터링을 위해 위로 올려주세요</span>
+  </button>
+
   <h4 style="color:white;">룸렌트 위치 서비스</h4>
 
   <!-- 지역 -->
@@ -1271,6 +1286,81 @@ let rentlist = [];
     <button class="resetButton" id="resetButton">초기화</button>
   </div>
 </sidebar>
+
+<script>
+  const filterSheet = document.getElementById('filterSheet');
+  const filterSheetToggle = document.getElementById('filterSheetToggle');
+  const filterHandleHint = filterSheetToggle.querySelector('.filterHandleHint');
+  const mobileSheetQuery = window.matchMedia('(max-width: 768px)');
+
+  function refreshMapSize() {
+    if (window.map && typeof window.map.invalidateSize === 'function') {
+      window.map.invalidateSize();
+    }
+  }
+
+  function setFilterSheetState(isOpen) {
+    if (!mobileSheetQuery.matches) {
+      document.body.classList.remove('filter-sheet-collapsed');
+      filterSheetToggle.setAttribute('aria-expanded', 'true');
+      filterSheetToggle.setAttribute('aria-label', '필터 패널');
+      filterHandleHint.textContent = '필터';
+      return;
+    }
+
+    document.body.classList.toggle('filter-sheet-collapsed', !isOpen);
+    filterSheetToggle.setAttribute('aria-expanded', String(isOpen));
+    filterSheetToggle.setAttribute('aria-label', isOpen ? '필터 패널 접기' : '필터 패널 열기');
+    filterHandleHint.textContent = isOpen ? '지도를 크게 보려면 아래로 내려주세요' : '필터링을 위해 위로 올려주세요';
+
+    window.setTimeout(refreshMapSize, 280);
+  }
+
+  let filterSheetWasDragged = false;
+
+  filterSheetToggle.addEventListener('click', () => {
+    if (filterSheetWasDragged) {
+      filterSheetWasDragged = false;
+      return;
+    }
+
+    const isCollapsed = document.body.classList.contains('filter-sheet-collapsed');
+    setFilterSheetState(isCollapsed);
+  });
+
+  let filterSheetStartY = null;
+
+  filterSheetToggle.addEventListener('pointerdown', (event) => {
+    filterSheetStartY = event.clientY;
+    filterSheetToggle.setPointerCapture(event.pointerId);
+  });
+
+  filterSheetToggle.addEventListener('pointerup', (event) => {
+    if (filterSheetStartY === null) {
+      return;
+    }
+
+    const dragDistance = event.clientY - filterSheetStartY;
+
+    if (dragDistance < -18) {
+      filterSheetWasDragged = true;
+      setFilterSheetState(true);
+    }
+
+    if (dragDistance > 18) {
+      filterSheetWasDragged = true;
+      setFilterSheetState(false);
+    }
+
+    filterSheetStartY = null;
+  });
+
+  mobileSheetQuery.addEventListener('change', () => {
+    setFilterSheetState(!mobileSheetQuery.matches);
+  });
+
+  setFilterSheetState(!mobileSheetQuery.matches);
+</script>
 
 
 
