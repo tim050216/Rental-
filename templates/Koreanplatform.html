@@ -40,6 +40,14 @@
   <div id = "report_content" class = "report_content">
     <form id = "report_id" action = "/report-api" method = "POST">
     
+    <div class="report_listing_preview" id="reportListingPreview">
+      <p class="report_listing_label">신고할 매물</p>
+      <p class="report_listing_address" id="reportListingAddress">주소 정보가 없습니다.</p>
+      <div class="report_listing_photos roomPhotos" id="reportListingPhotos">
+        <p class="no-photo">등록된 사진이 없습니다.</p>
+      </div>
+    </div>
+
     <div class = "report_form">
       <label> 신고 유형 </label>
       <select name = "report_type" id = "report_type" required>
@@ -534,6 +542,56 @@ let AllCircles = [];
 window.marker = false;
 let collectMarker = [];
 
+function clearBaseCircles() {
+  AllCircles.forEach((circle) => {
+    if (map.hasLayer(circle)) {
+      map.removeLayer(circle);
+    }
+  });
+  AllCircles = [];
+}
+
+function clearFilteredMarkers() {
+  if (window.rentMarkerGroup) {
+    window.rentMarkerGroup.clearLayers();
+  }
+  collectMarker = [];
+}
+
+function getSelectedValues(name) {
+  return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`))
+    .map((input) => input.value);
+}
+
+function getPhotoMarkup(listing) {
+  const photoFiles = Array.isArray(listing.photos)
+    ? listing.photos
+    : (() => {
+        try {
+          return JSON.parse(listing.photos || '[]');
+        } catch (error) {
+          console.error('Invalid photos data:', listing.photos, error);
+          return [];
+        }
+      })();
+
+  return photoFiles.map((file) => {
+    return `<img src = "static/uploads/${file}"
+      alt = "room_photo"
+      class = "modal-photo"
+      >`;
+  }).join('');
+}
+
+function parseAvailableDate(value) {
+  if (!value) {
+    return null;
+  }
+
+  const parsedDate = new Date(`${value}T00:00:00`);
+  return Number.isNaN(parsedDate.getTime()) ? null : parsedDate;
+}
+
 const instruction = document.getElementById('instruction');
 const privatess  = document.getElementById('privates')
 const inside = document.getElementById('content')
@@ -675,6 +733,8 @@ console.log('-----콘솔 입력창입니다------');
 const reportForm = document.getElementById('report_id');
 const reportSubmitButton = document.getElementById('submit');
 const reportModal = document.getElementById('report_modal');
+const reportListingAddress = document.getElementById('reportListingAddress');
+const reportListingPhotos = document.getElementById('reportListingPhotos');
 const reportActionRow = document.createElement('div');
 const reportCancelButton = document.createElement('button');
 
@@ -691,6 +751,15 @@ reportActionRow.appendChild(reportSubmitButton);
 reportCancelButton.addEventListener('click', () => {
   reportModal.classList.remove('show');
 });
+
+function openReportModal(listing) {
+  const addressText = listing && listing.address ? listing.address.trim() : '';
+  const photoMarkup = listing ? getPhotoMarkup(listing) : '';
+
+  reportListingAddress.textContent = addressText || '주소 정보가 없습니다.';
+  reportListingPhotos.innerHTML = photoMarkup || '<p class="no-photo">등록된 사진이 없습니다.</p>';
+  reportModal.classList.add('show');
+}
 
 reportForm.addEventListener('submit', report_submit);
 
@@ -775,23 +844,7 @@ let rentlist = [];
           const rentLon = rent.longitude;
 
             
-            const photoFiles = Array.isArray(rent.photos)
-              ? rent.photos
-              : (() => {
-                  try {
-                    return JSON.parse(rent.photos || '[]');
-                  } catch (error) {
-                    console.error('Invalid photos data:', rent.photos, error);
-                    return [];
-                  }
-                })();
-
-            const newArray = photoFiles.map((file) => {
-              return `<img src = "static/uploads/${file}"
-              alt = "room_photo"
-              class = "modal-photo"
-              >`
-            }).join('')
+            const newArray = getPhotoMarkup(rent);
             
             const AllCircle = L.circle([rentLat, rentLon], {
               radius : 300,
@@ -847,7 +900,6 @@ let rentlist = [];
     
                 const close = document.getElementById('back');
                 const report_btn = document.getElementById('report');
-                const report_modal = document.getElementById('report_modal');
               
                
                 close.addEventListener('click', () => {
@@ -857,10 +909,7 @@ let rentlist = [];
 
                 report_btn.addEventListener('click', () => {
                   modal_con.classList.remove('show');
-              
-              })
-                report_btn.addEventListener('click', () => {
-                    report_modal.classList.add('show');
+                  openReportModal(rent);
                 })
  
 
@@ -883,11 +932,8 @@ let rentlist = [];
 
         const button2 = document.getElementById("resetButton");
           button2.addEventListener('click', () => {  
-          collectMarker.forEach(data1 => {
-              map.removeLayer(data1);
-            })
-
-          collectMarker = []
+          clearFilteredMarkers();
+          clearBaseCircles();
           
           Object.keys(selection).forEach((key) => {
             selection[key] = null;
@@ -902,6 +948,8 @@ let rentlist = [];
         
         document.getElementById('typeShared').checked = false;
 
+        document.getElementById('Whole_Unit').checked = false;
+
         document.getElementById('Male').checked = false;
         
         document.getElementById('Female').checked = false;
@@ -909,6 +957,8 @@ let rentlist = [];
         resetMonth.value = "selectAll";
 
         resetDistance.value = "selectAllKm"; 
+
+        availableDateFilter.value = "";
 
         console.log(selection);
 
@@ -939,18 +989,23 @@ let rentlist = [];
       
       selectElement1.addEventListener("change", (monthPrice) => {
         const price = monthPrice.target.value;
-        selection.monthPaying = price
+        selection.monthPaying = price === "selectAll" ? null : price
         console.log(`현재 고객님은 ${price}를 선택하셨습니다`);
       })
 
 
       const distance = document.getElementById('km_list')
+      const availableDateFilter = document.getElementById('availableDateFilter');
       
       const clickDistance = distance.addEventListener('change', (distance1) => {
           const distanceValue = distance1.target.value;
-          selection.Km_List = distanceValue;
+          selection.Km_List = distanceValue === "selectAllKm" ? null : distanceValue;
           console.log(`현재 고객님은 ${distanceValue} 이내를 선택하셨습니다`);
  
+      })
+
+      availableDateFilter.addEventListener('change', (event) => {
+          selection.DateAvaliable = event.target.value || null;
       })
 
       const selectionGender = document.getElementById('genderSelection');
@@ -1017,6 +1072,17 @@ let rentlist = [];
         
       }) 
 
+      function syncFilterSelections() {
+        const selectedGenders = getSelectedValues('gender');
+        const selectedRoomTypes = getSelectedValues('roomType');
+
+        selection.gender = selectedGenders.length > 0 ? selectedGenders : null;
+        selection.roomType = selectedRoomTypes.length > 0 ? selectedRoomTypes : null;
+      }
+
+      selectionGender.addEventListener("change", syncFilterSelections);
+      roomType.addEventListener("change", syncFilterSelections);
+
 
 
 
@@ -1026,32 +1092,35 @@ let rentlist = [];
       
       applyBtns.addEventListener("click", () => {
 
-      if (selection.monthPaying || selection.Km_List || selection.roomType || selection.area) {
+        clearBaseCircles();
+        clearFilteredMarkers();
 
-        if(window.rentMarkerGroup) {
-          
-          window.rentMarkerGroup.clearLayers();  
-        } 
-        else {
+        if (!window.rentMarkerGroup) {
           window.rentMarkerGroup = L.layerGroup().addTo(map);
         }
   
-        const monthlyPay = selection.monthPaying ? selection.monthPaying.replace(/[^0-9-]/g, "").split("-") : [0,999999]
+        const monthlyPay = selection.monthPaying
+                          ? selection.monthPaying.replace(/[^0-9-]/g, "").split("-")
+                          : ["0", "999999"]
 
-        const MaxNum = Number(monthlyPay[1]) 
+        const MaxNum = Number(monthlyPay[1]) || 999999
 
-        const MinNum = Number(monthlyPay[0]) 
+        const MinNum = Number(monthlyPay[0]) || 0
 
         // this means that if the selection.Km_List selected than change into integal otherwise its infinity.
         const Km_list = selection.Km_List 
-                        ? parseInt(selection.Km_List) * 1000 
+                        ? parseInt(selection.Km_List, 10) * 1000 
                         : Infinity;
+
+        const selectedAvailableDate = parseAvailableDate(selection.DateAvaliable);
+
+        let matchedCount = 0;
 
           rentlist.forEach((data) => {
             
             console.log(data);
             // Get the Json list of Payment 
-            const payment = data.payment;
+            const payment = Number(data.payment);
             
             
             console.log(`${MinNum} - ${payment} - ${MaxNum}`);
@@ -1069,25 +1138,32 @@ let rentlist = [];
             // this is to show close rent list. 유저가 클릭했을때 
             const distDiff = totalDistance <= Km_list;
 
+            const listingAvailableDate = parseAvailableDate(data.avaliable_date);
+            const availableDateMatch = selectedAvailableDate === null
+                                      ? true
+                                      : listingAvailableDate !== null && listingAvailableDate <= selectedAvailableDate;
+
             // if room type == all or selection.roomType == null that means all true so this will pass.
-            const room_type1 = (selection.roomType === 'all' || selection.roomType === null)
+            const room_type1 = selection.roomType === null
                                 ?  true
-                                : selection.roomType === data.TypeRoom;
+                                : Array.isArray(selection.roomType)
+                                  ? selection.roomType.includes(data.TypeRoom)
+                                  : selection.roomType === data.TypeRoom;
 
             // gender option if we pick nothing true or pick all true. otherwise selection gender == must be equal to gender that users picked.
-            const genderSelect = (selection.gender === "all" || selection.gender === null)
+            const genderSelect = selection.gender === null
                               ? true
-                              :selection.gender == data.gender;
+                              : Array.isArray(selection.gender)
+                                ? selection.gender.includes(data.gender)
+                                : selection.gender == data.gender;
 
             
             
             //distDiff <= Km_list and 
-            if (payDiff && distDiff && room_type1 && genderSelect ) {
+            if (payDiff && distDiff && availableDateMatch && room_type1 && genderSelect ) {
               
               // 이미 있던 원들을 삭제해준다. 
-              AllCircles.forEach((Circle) => {
-                  map.removeLayer(Circle);
-              })
+              matchedCount += 1;
               
               const marker = L.circle([data.latitude, data.longitude], {
                 radius : 300
@@ -1095,8 +1171,6 @@ let rentlist = [];
 
               console.log(`${data.name}  ${totalDistance.toFixed(0)}m, ${selection.roomType}, ${data.payment} `)
               
-
-              map.setView([data.latitude, data.longitude],13);
 
               marker.bindTooltip(`${data.payment} `, {
                     permanent : true,
@@ -1122,18 +1196,7 @@ let rentlist = [];
               modalshow.classList.add('show');  
                 
               
-              const picturesList = data.pictures;
-              
-              let images = [];
-              
-              picturesList.forEach((filename) => {
-                
-                const pictureLocation = `static/uploads/${filename}`;
-                images.push(`<img src="${pictureLocation}" style="width:100%; margin-bottom:10px;">`)
-
-              })
-              
-              const ListImages = images.join('');
+              const photoHtml = getPhotoMarkup(data);
 
             
 
@@ -1160,6 +1223,7 @@ let rentlist = [];
                       </div>
                       `
               const modalClose = document.getElementById('back');
+              const reportButton = document.getElementById('report');
 
               modalClose.addEventListener('click', () => {
                     modalshow.classList.remove('show');
@@ -1167,10 +1231,18 @@ let rentlist = [];
 
               
               })
+
+              reportButton.addEventListener('click', () => {
+                    modalshow.classList.remove('show');
+                    openReportModal(data);
+              })
             }) 
           }
-        })  
-      }
+        })
+
+        if (matchedCount > 0) {
+          map.setView(collectMarker[0].getLatLng(), 13);
+        }
    
     })
   }
@@ -1223,6 +1295,16 @@ let rentlist = [];
          
       </select>
       
+  </div>
+
+  <div class="container">
+    <label style="color:white; margin-left:10px; font-weight:700; font-size:13px;">입주 희망일</label>
+    <input
+      type="date"
+      id="availableDateFilter"
+      class="container2"
+      style="width : 250px"
+    >
   </div>
 
   <div class = "container"> 

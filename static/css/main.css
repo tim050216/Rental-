@@ -468,6 +468,44 @@ html,body{
   gap: 18px;
 }
 
+.report_listing_preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #dbe4ee;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+}
+
+.report_listing_label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #2563eb;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.report_listing_address {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.5;
+}
+
+.report_listing_photos {
+  margin-bottom: 0;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.report_listing_photos .modal-photo {
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+}
+
 .report_form {
   display: flex;
   flex-direction: column;
