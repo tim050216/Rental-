@@ -1,74 +1,75 @@
 from flask import Flask, render_template, jsonify, request, redirect, url_for
 import json
+import re
 from geopy.geocoders import Nominatim
 import os
 from werkzeug.utils import secure_filename
-import sqlite3
+import pandas as pd
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from dotenv import load_dotenv
+
+# index.py와 같은 폴더의 .env를 읽어서 os.getenv()로 쓸 수 있게 함
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 
 app = Flask(__name__)
 
+database_db = os.getenv("SUPABASE_DB_URL")
+
+
+def get_db():
+  # Supabase(PostgreSQL) 연결
+  if not database_db:
+    raise RuntimeError(".env에서 SUPABASE_DB_URL을 찾을 수 없습니다.")
+  return psycopg2.connect(database_db, connect_timeout=10)
+
 
 def init_db():
-  conn = sqlite3.connect('my_database.db')
-  cursor = conn.cursor()
+  conn = get_db()
+  try:
+    cursor = conn.cursor()
 
-  cursor.execute("""
-    CREATE TABLE IF NOT EXISTS rent_list (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      address TEXT,
-      payment INTEGER,
-      type_room TEXT,
-      utility TEXT,
-      depositcheck TEXT,
-      depositfees INTEGER,
-      introduction TEXT,
-      avaliable_date TEXT,
-      gender TEXT,
-      contact TEXT,
-      phone_number TEXT,
-      in_person_viewing TEXT,
-      photos TEXT,
-      latitude REAL,
-      longitude REAL,
-      status TEXT DEFAULT 'pending'
-      
-                 )
-                 
-                 """) 
-  
-  cursor.execute("""
+    cursor.execute("""
+      CREATE TABLE IF NOT EXISTS rent_list (
+        id SERIAL PRIMARY KEY,
+        address TEXT,
+        payment INTEGER,
+        type_room TEXT,
+        utility TEXT,
+        depositcheck TEXT,
+        depositfees INTEGER,
+        introduction TEXT,
+        avaliable_date TEXT,
+        gender TEXT,
+        contact TEXT,
+        phone_number TEXT,
+        in_person_viewing TEXT,
+        photos TEXT,
+        latitude DOUBLE PRECISION,
+        longitude DOUBLE PRECISION,
+        status TEXT DEFAULT 'pending'
+      )
+    """)
+
+    cursor.execute("""
       CREATE TABLE IF NOT EXISTS report_api (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id SERIAL PRIMARY KEY,
         report_type TEXT,
         report_reason TEXT,
         incident_date TEXT
-                  )    
-        
-                  """)
+      )
+    """)
 
-
-
-
-  conn.commit()
-
-  cursor.execute("PRAGMA table_info(rent_list)")
-  columns = {row[1] for row in cursor.fetchall()}
-
-  if 'status' not in columns:
-    cursor.execute("ALTER TABLE rent_list ADD COLUMN status TEXT DEFAULT 'pending'") 
+    # 예전에 만든 테이블에 없는 컬럼이 있으면 추가 (PostgreSQL은 IF NOT EXISTS 지원)
+    cursor.execute("ALTER TABLE rent_list ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'pending'")
     cursor.execute("UPDATE rent_list SET status = 'pending' WHERE status IS NULL")
-    conn.commit()
+    cursor.execute("ALTER TABLE rent_list ADD COLUMN IF NOT EXISTS phone_number TEXT")
+    cursor.execute("ALTER TABLE rent_list ADD COLUMN IF NOT EXISTS in_person_viewing TEXT")
 
-  if 'phone_number' not in columns:
-    cursor.execute("ALTER TABLE rent_list ADD COLUMN phone_number TEXT")
     conn.commit()
-
-  if 'in_person_viewing' not in columns:
-    cursor.execute("ALTER TABLE rent_list ADD COLUMN in_person_viewing TEXT")
-    conn.commit()
-
-  conn.close()
+  finally:
+    conn.close()
 
 
 @app.route('/')
@@ -80,7 +81,11 @@ picture_folders = "static/uploads"
 if not os.path.exists(picture_folders):
   os.makedirs(picture_folders)
 
-init_db()  
+try:
+  init_db()
+except Exception as e:
+  # DB에 접속 못 해도 서버는 뜨도록 하고, 원인만 출력
+  print(f"init_db 실패: {e}")
 
 @app.route('/data-api' , methods = ["POST"])
 
@@ -180,7 +185,7 @@ def get_data():
     with open(data_path, 'w', encoding = "utf-8") as f:
       json.dump(rent_list, f, ensure_ascii=False, indent = 4)  
       
-    conn = sqlite3.connect('my_database.db')
+    conn = get_db()
     cursor = conn.cursor()
 
     cursor.execute ("""
@@ -201,7 +206,7 @@ def get_data():
         longitude,  
         status
                 
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
       """ ,(
     addr,
     monthly_fee,
@@ -262,19 +267,18 @@ def admin_login():
 @app.route("/admin/pending", methods = ['GET'])
 def admin_pending():
   
-  conn = sqlite3.connect('my_database.db')  
+  conn = get_db()
 
-  conn.row_factory = sqlite3.Row
+  # RealDictCursor: 결과를 {컬럼명: 값} dict로 받음 (sqlite3.Row 대신)
+  cursor = conn.cursor(cursor_factory=RealDictCursor)
 
-  cursor = conn.cursor()
-
+  # PostgreSQL에서 "pending"은 컬럼 이름이 되므로 문자열은 꼭 '작은따옴표'
   cursor.execute(
     """
       SELECT * FROM rent_list
-      WHERE status = "pending"
+      WHERE status = 'pending'
       ORDER BY id DESC
-
-   """
+    """
   )
 
   rows = cursor.fetchall()
@@ -287,14 +291,14 @@ def admin_pending():
 @app.route("/admin/approve/<int:item_id>", methods=["POST"])
 def admin_approve(item_id):
   
-  conn = sqlite3.connect('my_database.db')
+  conn = get_db()
   cursor = conn.cursor()
 
   cursor.execute(
     """
       UPDATE rent_list
       SET status = 'approved'
-      WHERE id = ? AND status = 'pending'
+      WHERE id = %s AND status = 'pending'
     """,
     (item_id,)
   )
@@ -312,12 +316,10 @@ def admin_approve(item_id):
 @app.route('/give-api', methods = ["GET"])
 def give_api():
   
-  conn = sqlite3.connect('my_database.db')
- 
-  conn.row_factory = sqlite3.Row
+  conn = get_db()
 
-  cursor = conn.cursor()
-  
+  cursor = conn.cursor(cursor_factory=RealDictCursor)
+
   cursor.execute("""
     SELECT * FROM rent_list WHERE status = 'approved'
                  
@@ -354,15 +356,15 @@ def report_api():
   if not type_report:
     return jsonify({"result": "error", "message": "report_type is required"}), 400
 
-  conn = sqlite3.connect('my_database.db') 
+  conn = get_db()
   cursor = conn.cursor()
-  
+
   cursor.execute("""
     INSERT INTO report_api (
       report_type,
       report_reason,
-      incident_date                            
-          ) VALUES (?, ?, ?)              
+      incident_date
+          ) VALUES (%s, %s, %s)            
    """, (
       
       type_report,
@@ -376,6 +378,81 @@ def report_api():
   conn.close()
 
   return jsonify({"result": "success"})
+
+
+def parse_price(value):
+  # "3,680" -> (3680, False),  "3680 (E)" -> (3680, True),  빈 값 -> (None, False)
+  if value is None:
+    return None, False
+  text = str(value).strip()
+  estimated = "(E)" in text.upper()
+  digits = re.sub(r"[^\d.]", "", text.upper().replace("(E)", ""))
+  if not digits:
+    return None, False
+  return float(digits), estimated
+
+
+def build_chart_data(columns, rows):
+  # 첫 컬럼(Types)은 이름, 나머지 중 "_1"로 끝나지 않는 분기 컬럼만 그래프에 사용
+  if not columns:
+    return {"quarters": [], "series": []}
+
+  quarter_idx = [i for i, c in enumerate(columns) if i > 0 and not str(c).endswith("_1")]
+  quarters = [columns[i] for i in quarter_idx]
+
+  series = []
+  for row in rows:
+    points = []
+    for i in quarter_idx:
+      price, estimated = parse_price(row[i])
+      points.append({"value": price, "estimated": estimated})
+    if any(p["value"] is not None for p in points):
+      series.append({"name": str(row[0]).strip(), "points": points})
+
+  return {"quarters": quarters, "series": series}
+
+
+@app.route("/kpi", methods = ['GET'])
+def kpi():
+
+  rows, columns, error = [], [], None
+
+  conn = None
+  try:
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute("""
+      SELECT * FROM statistics
+      """
+    )
+    rows = cursor.fetchall()
+    columns = [desc[0] for desc in cursor.description]
+  except (psycopg2.Error, RuntimeError) as e:
+    # e.g. relation "statistics" does not exist
+    error = str(e).strip()
+  finally:
+    if conn:
+      conn.close()
+
+  df_table = pd.DataFrame(rows, columns = columns)
+
+  print(df_table) 
+
+  conn = get_db()
+  cursor = conn.cursor()
+
+
+  
+  return render_template(
+    "kpi.html",
+    chart = build_chart_data(columns, rows),
+    columns = df_table.columns.tolist(),
+    rows = df_table.values.tolist(),
+    total_rows = len(df_table),
+    total_columns = len(df_table.columns),
+    error = error
+  )
+
 
 
 if __name__ == "__main__":
