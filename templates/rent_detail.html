@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko" class="rent-page">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ rent.address or '렌트 매물 상세' }} · GeoList</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <script defer src="{{ url_for('static', filename='js/rent-location.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/rent-detail.js') }}"></script>
+</head>
+<body>
+  {% macro money(amount) -%}
+    {% if amount is not none %}CAD ${{ '{:,}'.format(amount) }}{% else %}정보 없음{% endif %}
+  {%- endmacro %}
+  {% macro gallery() -%}
+    {% for photo in rent.photos %}
+      {% set src = url_for('static', filename='uploads/' ~ photo) %}
+      <a class="rent-photo" href="{{ src }}" aria-label="매물 사진 {{ loop.index }} 확대">
+        <img class="modal-photo" src="{{ src }}" alt="매물 사진 {{ loop.index }}" loading="lazy">
+      </a>
+    {% else %}
+      <p class="no-photo">등록된 사진이 없습니다.</p>
+    {% endfor %}
+  {%- endmacro %}
+
+  <header class="rent-header">
+    <nav class="rent-nav" aria-label="지도 탐색">
+      <a class="rent-brand" href="{{ url_for('index') }}">GeoList</a>
+      <a id="map-return" href="{{ url_for('index') }}">← 지도로 돌아가기</a>
+    </nav>
+  </header>
+
+  <main class="rent-detail">
+    <h1>{{ rent.address or '렌트 매물 상세' }}</h1>
+    <p class="rent-price">월세 <strong>{{ money(rent.payment) }}</strong></p>
+
+    <div class="roomPhotos">{{ gallery() }}</div>
+
+    <section>
+      <h2>임대 조건</h2>
+      <dl class="rent-facts">
+        <div><dt>룸 종류</dt><dd>{{ rent.type_room or '정보 없음' }}</dd></div>
+        <div><dt>입주 가능일</dt><dd>{{ rent.avaliable_date or '정보 없음' }}</dd></div>
+        <div><dt>보증금</dt><dd>{{ money(rent.depositfees) }}</dd></div>
+        <div><dt>입주자 성별</dt><dd>{{ rent.gender or '정보 없음' }}</dd></div>
+        <div><dt>방문 가능 여부</dt><dd>{{ rent.in_person_viewing or '정보 없음' }}</dd></div>
+        <div>
+          <dt>현재 위치에서의 거리</dt>
+          {% if rent.latitude is not none and rent.longitude is not none %}
+            <dd id="rent-distance" data-lat="{{ rent.latitude }}" data-lon="{{ rent.longitude }}">위치 정보 없음</dd>
+          {% else %}
+            <dd>위치 정보 없음</dd>
+          {% endif %}
+        </div>
+        <div><dt>연락처</dt><dd>{{ rent.contact or rent.phone_number or '정보 없음' }}</dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>집 소개</h2>
+      <p class="rent-description">{{ rent.introduction or '등록된 소개가 없습니다.' }}</p>
+    </section>
+    <button type="button" id="open-report" class="rent-report-link">매물 신고</button>
+    <p id="report-status" role="status"></p>
+  </main>
+
+  <dialog id="report-dialog" class="rent-report-dialog report_content" aria-labelledby="report-title">
+    <h2 id="report-title">매물 신고</h2>
+    <form id="report_id" action="{{ url_for('report_api') }}" method="post">
+      <div class="report_listing_preview">
+        <p class="report_listing_label">신고할 매물</p>
+        <p class="report_listing_address">{{ rent.address or '주소 정보가 없습니다.' }}</p>
+        <div class="roomPhotos report_listing_photos">{{ gallery() }}</div>
+      </div>
+      <div class="report_form">
+        <label for="report_type">신고 유형</label>
+        <select name="report_type" id="report_type" required>
+          <option value="">선택해주세요</option>
+          <option value="fake_listing">허위 매물</option>
+          <option value="scam_suspected">사기 의심</option>
+          <option value="duplicate_post">중복 게시글</option>
+          <option value="inappropriate_content">부적절한 내용</option>
+          <option value="abusive_behavior">욕설/괴롭힘</option>
+          <option value="false_information">허위 정보 기재</option>
+          <option value="no_response">연락 두절</option>
+          <option value="other">기타</option>
+        </select>
+      </div>
+      <div class="report_form">
+        <label for="report_reason">상세 신고 내용</label>
+        <textarea name="report_reason" id="report_reason" rows="5" placeholder="무슨 일이 있었는지 구체적으로 적어주세요."></textarea>
+      </div>
+      <div class="report_form">
+        <label for="incident_date">문제가 발생한 날짜 (선택)</label>
+        <input type="date" name="incident_date" id="incident_date">
+      </div>
+      <p id="report-error" role="alert"></p>
+      <div class="report-actions">
+        <button type="button" class="back cancel-btn" id="cancel-report">취소</button>
+        <button type="submit" id="submit">신고 접수</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="photo-dialog" class="photo-zoom-modal" aria-label="매물 사진 확대">
+    <div class="photo-zoom-content">
+      <div class="photo-zoom-toolbar">
+        <button type="button" class="photo-zoom-btn" id="zoom-out" aria-label="축소">−</button>
+        <button type="button" class="photo-zoom-btn" id="zoom-in" aria-label="확대">+</button>
+        <button type="button" class="photo-zoom-btn" id="zoom-reset">원래 크기</button>
+        <button type="button" class="photo-zoom-btn" id="close-photo">닫기</button>
+      </div>
+      <div class="photo-zoom-stage" id="zoom-stage">
+        <img id="zoom-image" alt="확대한 매물 사진">
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

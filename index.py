@@ -1,4 +1,5 @@
-from flask import Flask, render_template, jsonify, request, redirect, url_for
+from contextlib import closing
+from flask import Flask, abort, render_template, jsonify, request, redirect, url_for
 import json
 import re
 from geopy.geocoders import Nominatim
@@ -8,6 +9,7 @@ import pandas as pd
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
+import sqlite3
 
 # index.py와 같은 폴더의 .env를 읽어서 os.getenv()로 쓸 수 있게 함
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
@@ -313,32 +315,41 @@ def admin_approve(item_id):
   return jsonify({"result": "success", "id": item_id})
 
 
-@app.route('/give-api', methods = ["GET"])
+def rent_photos(value):
+  if isinstance(value, str):
+    try:
+      value = json.loads(value)
+    except json.JSONDecodeError:
+      return []
+  if not isinstance(value, list):
+    return []
+  return [photo for photo in value if isinstance(photo, str) and photo.strip()]
+
+
+@app.get('/rent/<int:rent_id>')
+def rent_detail(rent_id):
+  with closing(get_db()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
+    cursor.execute(
+      "SELECT * FROM rent_list WHERE id = %s AND status = 'approved'",
+      (rent_id,)
+    )
+    rent = cursor.fetchone()
+
+  if rent is None:
+    abort(404)
+  rent["photos"] = rent_photos(rent["photos"])
+  return render_template("rent_detail.html", rent=rent)
+
+
+@app.get('/give-api')
 def give_api():
-  
-  conn = get_db()
+  with closing(get_db()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
+    cursor.execute("SELECT * FROM rent_list WHERE status = 'approved'")
+    rent_lists = cursor.fetchall()
 
-  cursor = conn.cursor(cursor_factory=RealDictCursor)
-
-  cursor.execute("""
-    SELECT * FROM rent_list WHERE status = 'approved'
-                 
-                 """)
-  rows = cursor.fetchall()
-  conn.close()
-
-  rent_lists = []
-
-  for row in rows:
-      rent_item = dict(row)
-
-      try:
-        rent_item["photos"] = json.loads(rent_item["photos"]) if rent_item["photos"] else []
-      except (TypeError, json.JSONDecodeError):
-        rent_item["photos"] = []
-
-      rent_lists.append(rent_item)
-
+  for rent in rent_lists:
+    rent["photos"] = rent_photos(rent["photos"])
+    rent["detail_url"] = url_for("rent_detail", rent_id=rent["id"])
   return jsonify(rent_lists)
 
 
@@ -438,10 +449,26 @@ def kpi():
 
   print(df_table) 
 
-  conn = get_db()
-  cursor = conn.cursor()
+  crime_df = pd.read_csv(os.getenv('FILE_PATH'))
 
+  print(crime_df)
 
+  crime_df_assault_mean = crime_df['ASSAULT_RATE_2025'].mean()
+  crime_df_breakenter_mean = crime_df['BREAKENTER_RATE_2025'].mean()
+  crime_df_robbery_mean = crime_df['ROBBERY_RATE_2025'].mean()
+
+  assault_df_std = crime_df['ASSAULT_RATE_2025'].std()
+  breakenter_std = crime_df['BREAKENTER_RATE_2025'].std()
+  robbery_std = crime_df['ROBBERY_RATE_2025'].std()
+
+  
+  print("assault = ",crime_df_assault_mean)
+  print("breakenter = ",crime_df_breakenter_mean)
+  print("robbery = ",crime_df_robbery_mean)
+
+  print("assault_df_std =", assault_df_std)
+  print('breakenter_std = ', breakenter_std)
+  print('robbery_std = ', robbery_std)
   
   return render_template(
     "kpi.html",
@@ -452,6 +479,19 @@ def kpi():
     total_columns = len(df_table.columns),
     error = error
   )
+
+  @app.route('area')
+  def area():
+    response = requests.get(
+    "https://gis.toronto.ca/arcgis/rest/services/cot_geospatial26/FeatureServer/71/query",
+    params={
+        "where": "1=1",
+        "outFields": "AREA_NAME",
+        "outSR": 4326,      # 위도·경도로 받기
+        "f": "geojson",
+    },
+    timeout=60,
+)
 
 
 

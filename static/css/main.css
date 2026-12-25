@@ -355,107 +355,147 @@ html,body{
   accent-color:#3b82f6;
 }
 
-#roomModal {
+html.rent-page,
+.rent-page body {
+  overflow: visible;
+}
+
+.rent-page body {
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.rent-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.rent-nav,
+.rent-detail {
+  width: min(900px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.rent-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+}
+
+.rent-nav a {
+  color: var(--primary-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rent-nav a:hover,
+.rent-report-link:hover {
+  text-decoration: underline;
+}
+
+.rent-nav .rent-brand {
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 850;
+}
+
+.rent-detail {
+  margin-block: clamp(16px, 4vw, 40px);
+  padding: clamp(20px, 4vw, 40px);
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.rent-detail h1 {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 36px);
+  line-height: 1.25;
+}
+
+.rent-price {
+  margin: 8px 0 24px;
+  color: var(--muted);
+}
+
+.rent-price strong {
+  margin-left: 4px;
+  color: var(--primary-dark);
+  font-size: 22px;
+}
+
+.rent-photo {
+  display: block;
+  border-radius: 16px;
+}
+
+.rent-detail .modal-photo {
+  max-height: 380px;
+}
+
+.rent-detail section {
+  padding-block: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.rent-detail h2,
+.rent-report-dialog h2 {
+  margin: 0 0 14px;
+  font-size: 19px;
+}
+
+.rent-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+
+.rent-facts dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.rent-facts dd {
+  margin: 2px 0 0;
+  font-weight: 650;
+}
+
+.rent-description {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.rent-report-link {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--primary-dark);
+  cursor: pointer;
+}
+
+.rent-report-dialog {
+  width: min(480px, calc(100% - 32px));
+  max-height: 85dvh;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--text);
+}
+
+.rent-report-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.6);
+}
+
+#report-error {
+  color: #b91c1c;
+}
+
+#report-error:empty,
+#report-status:empty {
+  margin: 0;
   display: none;
-  position: fixed;
-  z-index: 10001; 
-  left: 0; top: 0;
-  width: 100%; height: 100%;
-  background-color: rgba(0, 0, 0, 0.85); 
-  justify-content: center;
-  align-items: center;
-}
-
-.modal-content {
-  background: #0f172a;
-  width: 90%;
-  max-width: 450px;
-  border-radius: 20px;
-  overflow: hidden;
-  color: white;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-}
-
-.modal-img {
-  width: 100%;
-  height: 400px;
-  object-fit: cover;
-}
-
-#roomModal {
-  display: none; 
-  position: fixed;
-  z-index: 10001; 
-  left: 0; top: 0;
-  width: 100%; height: 100%;
-  background-color: rgba(0, 0, 0, 0.85); 
-  justify-content: center;
-  align-items: center;
-}
-
-.modal-content {
-  background: #0f172a;
-  width: 90%;
-  max-width: 450px;
-  border-radius: 20px;
-  overflow: hidden;
-  color: white;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-}
-
-.modal-img {
-  width: 100%;
-  height: 300px;
-  object-fit: cover;
-}
-
-.modal_container {
-  position:fixed;
-  left: 50%;
-  top:50%; 
-  transform: translate(-50%, -46%) scale(0.97);
-  z-index: 9999;
-  height: 70%;
-  width : min(900px, 80vw);
-  overflow-y: auto;
-  box-sizing: border-box;
-
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-
-  border-radius: 20px;
-  opacity: 0;
-  pointer-events: none;
-  
-  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-
-}
-
-
-.report_modal {
-  
-  position:fixed;
-  left: 50%;
-  top:50%; 
-  transform: translate(-50%, -46%) scale(0.97);
-  z-index: 999999; 
-  height: 90%;
-  width : 30%;
-
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-
-
-  
-  opacity:0;
-  overflow-y: auto;
-  pointer-events: none;
-  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-
 }
 
 .report_content {
@@ -495,7 +535,7 @@ html,body{
   line-height: 1.5;
 }
 
-.report_listing_photos {
+.roomPhotos.report_listing_photos {
   margin-bottom: 0;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 12px;
@@ -637,7 +677,7 @@ html,body{
 
 
 @media (max-width: 768px) {
-  .privates, .personalInfo, .apply_form, .report_modal {
+  .privates, .personalInfo, .apply_form {
       height: 70%;
       width: 60%;
   }
@@ -649,20 +689,11 @@ html,body{
   
 }
 
-.modal_container.show , .privates.show, .personalInfo.show , .apply_form.show, .report_modal.show  {
+.privates.show, .personalInfo.show, .apply_form.show {
     opacity : 1;
     pointer-events: auto;
     transform: translate(-50%, -50%) scale(1);
     z-index : 99999;
-}
-
-
-.report_modal.show {
-  opacity : 1;
-  pointer-events: auto;
-  transform: translate(-50%, -50%) scale(1);
-  z-index : 99999999;
-
 }
 
 .image {
@@ -680,21 +711,6 @@ html,body{
   border-radius:10px;
  
 
-}
-
-.modal p {
-  padding-left: 20px;
-}
-
-.modal-actions {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 18px;
-  padding-top: 12px;
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0));
 }
 
 .back {
@@ -717,11 +733,6 @@ html,body{
   color: #1e293b;
 }
 
-.report-btn {
-  background: linear-gradient(135deg, #fb7185, #ef4444);
-  color: #fff;
-}
-
 .back:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.16);
@@ -738,10 +749,6 @@ html,body{
 }
 
 @media (max-width: 768px) {
-  .modal-actions {
-    justify-content: center;
-  }
-
   .back {
     flex: 1;
     max-width: 140px;
@@ -956,15 +963,6 @@ input[type = "file"] {
   box-sizing: border-box;
 }
 
-.modal_inside {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  padding: 24px;
-  overflow-y: auto;
-  box-sizing: border-box;
-}
-
 .gender label {
     font-weight: bold;
     display: block;
@@ -1028,6 +1026,12 @@ input[type = "file"] {
 }
 
 .photo-zoom-modal {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
   position: fixed;
   inset: 0;
   display: none;
@@ -1039,7 +1043,7 @@ input[type = "file"] {
   box-sizing: border-box;
 }
 
-.photo-zoom-modal.show {
+.photo-zoom-modal[open] {
   display: flex;
 }
 
@@ -1091,33 +1095,15 @@ input[type = "file"] {
 .photo-zoom-stage img {
   width: auto;
   height: auto;
-  max-width: none;
-  max-height: none;
+  max-width: 100%;
+  max-height: 100%;
   border-radius: 12px;
   transform-origin: center center;
   transition: transform 0.15s ease;
   cursor: zoom-in;
 }
 
-.photo-zoom-hint {
-  position: absolute;
-  left: 20px;
-  bottom: 16px;
-  color: #e5e7eb;
-  font-size: 14px;
-  z-index: 2;
-}
-
 @media (max-width: 768px) {
-  .modal_container {
-    width: calc(100vw - 24px);
-    height: 80%;
-  }
-
-  .modal_inside {
-    padding: 16px;
-  }
-
   .roomPhotos {
     grid-template-columns: 1fr;
   }
@@ -1219,8 +1205,6 @@ textarea:focus-visible {
   touch-action: manipulation;
 }
 
-.modal_container,
-.report_modal,
 .privates,
 .personalInfo,
 .apply_form {
@@ -1247,11 +1231,6 @@ textarea:focus-visible {
   color: #fff;
   font-weight: 800;
   cursor: pointer;
-}
-
-.modal p {
-  padding: 0 20px;
-  line-height: 1.55;
 }
 
 @media (min-width: 769px) {
@@ -1403,8 +1382,6 @@ textarea:focus-visible {
     border-radius: 14px;
   }
 
-  .modal_container,
-  .report_modal,
   .privates,
   .personalInfo,
   .apply_form {
@@ -1419,11 +1396,9 @@ textarea:focus-visible {
     border-radius: 18px;
   }
 
-  .modal_container.show,
   .privates.show,
   .personalInfo.show,
-  .apply_form.show,
-  .report_modal.show {
+  .apply_form.show {
     transform: translateY(0) scale(1);
   }
 
@@ -1463,20 +1438,6 @@ textarea:focus-visible {
     flex: 1 1 120px;
   }
 
-  .modal_inside {
-    padding: 16px 14px max(18px, env(safe-area-inset-bottom));
-  }
-
-  .modal p {
-    padding: 0 4px;
-    font-size: 14px;
-  }
-
-  .modal-actions {
-    gap: 8px;
-    padding: 12px 0 2px;
-  }
-
   .back {
     max-width: none;
     min-height: 44px;
@@ -1513,9 +1474,6 @@ textarea:focus-visible {
     font-size: 13px;
   }
 
-  .photo-zoom-hint {
-    display: none;
-  }
 }
 
 @media (max-width: 420px) {
@@ -1539,8 +1497,6 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .modal_container,
-  .report_modal,
   .privates,
   .personalInfo,
   .apply_form {
@@ -1812,8 +1768,6 @@ body {
   transform: translateY(-1px);
 }
 
-.modal_container,
-.report_modal,
 .privates,
 .personalInfo,
 .apply_form {
@@ -1954,8 +1908,6 @@ input[type="file"],
     font-size: 14px;
   }
 
-  .modal_container,
-  .report_modal,
   .privates,
   .personalInfo,
   .apply_form {

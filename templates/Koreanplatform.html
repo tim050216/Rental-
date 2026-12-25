@@ -36,80 +36,6 @@
 </footer>
 
 
-<div id = "report_modal" class = "report_modal">
-
-  <div id = "report_content" class = "report_content">
-    <form id = "report_id" action = "/report-api" method = "POST">
-    
-    <div class="report_listing_preview" id="reportListingPreview">
-      <p class="report_listing_label">신고할 매물</p>
-      <p class="report_listing_address" id="reportListingAddress">주소 정보가 없습니다.</p>
-      <div class="report_listing_photos roomPhotos" id="reportListingPhotos">
-        <p class="no-photo">등록된 사진이 없습니다.</p>
-      </div>
-    </div>
-
-    <div class = "report_form">
-      <label> 신고 유형 </label>
-      <select name = "report_type" id = "report_type" required>
-        <option value="">선택해주세요</option>
-        <option value="fake_listing">허위 매물</option>
-        <option value="scam_suspected">사기 의심</option>
-        <option value="duplicate_post">중복 게시글</option>
-        <option value="inappropriate_content">부적절한 내용</option>
-        <option value="abusive_behavior">욕설/괴롭힘</option>
-        <option value="false_information">허위 정보 기재</option>
-        <option value="no_response">연락 두절</option>
-        <option value="other">기타</option> 
-      </select>
-    </div>
-
-
-
-      <div class = "report_form">
-        <label> 상세 신고 내용 </label>
-        <textarea id = "report_reason" name = "report_reason" rows = "5" placeholder = "무슨 일이 있었는지 구체적으로 적어주세요. 예: 게시글 내용과 실제 조건이 다르거나, 계약금 요구 후 연락이 끊겼습니다."></textarea>
-      </div>
-
-      <div class="report_form">
-        <label for="incident_date">문제가 발생한 날짜 (선택)</label>
-        <input type="date" name="incident_date" id="incident_date">
-      </div>
-      
-      <button id = 'submit' type = "submit"> 요청하기 </button>
-
-      
-
-    </form>
-
-  </div>
- 
-</div>
-
- <div id = "modal_container" class = "modal_container">
-    
-  <div class = "modal" id = 'modal'>
-      
-  </div>
-
-</div>
-
-<div id="photoZoomModal" class="photo-zoom-modal">
-  <div class="photo-zoom-content">
-    <div class="photo-zoom-toolbar">
-      <button type="button" class="photo-zoom-btn" id="photoZoomOut">-</button>
-      <button type="button" class="photo-zoom-btn" id="photoZoomIn">+</button>
-      <button type="button" class="photo-zoom-btn" id="photoZoomReset">Reset</button>
-      <button type="button" class="photo-zoom-btn" id="photoZoomClose">Close</button>
-    </div>
-    <div class="photo-zoom-stage" id="photoZoomStage">
-      <img id="photoZoomImage" src="" alt="expanded room photo">
-    </div>
-    <div class="photo-zoom-hint">Click image or use mouse wheel to zoom</div>
-  </div>
-</div>
-
-
 <div id = "privates" class = "privates">
   
   <div id = 'content' class = 'content'>
@@ -439,89 +365,14 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
      crossorigin=""></script>
-
-  </script>
-
+  <script src="{{ url_for('static', filename='js/rent-location.js') }}"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
 integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 
 
 <script> 
 
-const photoZoomModal = document.getElementById('photoZoomModal');
-const photoZoomImage = document.getElementById('photoZoomImage');
-const photoZoomStage = document.getElementById('photoZoomStage');
-const photoZoomIn = document.getElementById('photoZoomIn');
-const photoZoomOut = document.getElementById('photoZoomOut');
-const photoZoomReset = document.getElementById('photoZoomReset');
-const photoZoomClose = document.getElementById('photoZoomClose');
-let photoZoomLevel = 1;
-
-function applyPhotoZoom() {
-  photoZoomImage.style.transform = `scale(${photoZoomLevel})`;
-}
-
-function openPhotoZoomModal(src) {
-  photoZoomImage.src = src;
-  photoZoomLevel = 1;
-  applyPhotoZoom();
-  photoZoomStage.scrollTop = 0;
-  photoZoomStage.scrollLeft = 0;
-  photoZoomModal.classList.add('show');
-}
-
-function closePhotoZoomModal() {
-  photoZoomModal.classList.remove('show');
-  photoZoomImage.src = '';
-}
-
-function changePhotoZoom(amount) {
-  photoZoomLevel = Math.min(8, Math.max(0.5, photoZoomLevel + amount));
-  applyPhotoZoom();
-}
-
-photoZoomIn.addEventListener('click', () => changePhotoZoom(0.4));
-photoZoomOut.addEventListener('click', () => changePhotoZoom(-0.4));
-photoZoomReset.addEventListener('click', () => {
-  photoZoomLevel = 1;
-  applyPhotoZoom();
-});
-photoZoomClose.addEventListener('click', closePhotoZoomModal);
-
-photoZoomModal.addEventListener('click', (event) => {
-  if (event.target === photoZoomModal) {
-    closePhotoZoomModal();
-  }
-});
-
-photoZoomImage.addEventListener('click', () => {
-  changePhotoZoom(0.5);
-});
-
-photoZoomStage.addEventListener('wheel', (event) => {
-  event.preventDefault();
-  changePhotoZoom(event.deltaY < 0 ? 0.25 : -0.25);
-});
-
-document.addEventListener('click', (event) => {
-  const target = event.target;
-
-  if (target.classList && target.classList.contains('modal-photo')) {
-    openPhotoZoomModal(target.src);
-  }
-});
-
-document.addEventListener('keydown', (event) => {
-  if (!photoZoomModal.classList.contains('show')) {
-    return;
-  }
-
-  if (event.key === 'Escape') {
-    closePhotoZoomModal();
-  }
-});
-
-var map = L.map('map').setView([51.505, -0.09], 13);
+var map = L.map('map').setView([43.6532, -79.3832], 12);
 
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
@@ -531,16 +382,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 
-function getGPS(callback) {
-    navigator.geolocation.getCurrentPosition((position) => {
-      const lat = position.coords.latitude;
-      const lon = position.coords.longitude;
-      callback(lat,lon);
-    })
-} 
-
 let AllCircles = [];
-window.marker = false;
 let collectMarker = [];
 
 function clearBaseCircles() {
@@ -564,24 +406,18 @@ function getSelectedValues(name) {
     .map((input) => input.value);
 }
 
-function getPhotoMarkup(listing) {
-  const photoFiles = Array.isArray(listing.photos)
-    ? listing.photos
-    : (() => {
-        try {
-          return JSON.parse(listing.photos || '[]');
-        } catch (error) {
-          console.error('Invalid photos data:', listing.photos, error);
-          return [];
-        }
-      })();
-
-  return photoFiles.map((file) => {
-    return `<img src = "static/uploads/${file}"
-      alt = "room_photo"
-      class = "modal-photo"
-      >`;
-  }).join('');
+function addRentMarker(rent, layer, style = {}) {
+  const marker = L.circle([rent.latitude, rent.longitude], {
+    radius: 300,
+    ...style
+  }).addTo(layer);
+  marker.bindTooltip(String(rent.payment), {
+    permanent: true,
+    direction: 'center',
+    className: 'price-label'
+  }).openTooltip();
+  marker.on('click', () => window.location.assign(rent.detail_url));
+  return marker;
 }
 
 function parseAvailableDate(value) {
@@ -633,16 +469,16 @@ close_btn.onclick = () => {
 
 
 
-getGPS((lat, lon) => {
-
-    console.log(lat);
-    console.log(lon);
-  
-    if (!window.marker) {
-      window.marker = L.marker([lat,lon]).addTo(map);
-      map.setView([lat,lon],18); 
-      window.marker.bindPopup("<b>고객님의 현재 위치입니다</b>").openPopup();
-    } 
+document.addEventListener('DOMContentLoaded', () => {
+    let userLocation = null;
+    const distanceFilter = document.getElementById('km_list');
+    distanceFilter.disabled = true;
+    getGPS((lat, lon) => {
+      userLocation = L.latLng(lat, lon);
+      distanceFilter.disabled = false;
+      map.setView(userLocation, 18);
+      L.marker(userLocation).addTo(map).bindPopup("<b>고객님의 현재 위치입니다</b>").openPopup();
+    });
 
 
     //this is the list we are going to store 
@@ -686,85 +522,6 @@ getGPS((lat, lon) => {
     }) 
   
   
-
-    function report_submit(event) {
-      event.preventDefault();
-
-      const all_report = document.querySelector("#report_id")
-  
-      const reform = new FormData(all_report)
-
-      const newArr = Array.from(reform.entries())
-
-      newArr.forEach(([key,value]) => {
-        console.log(`key : ${key}, value : ${value}`)
-      }) 
-
-      const report_type = document.getElementById('report_type').value
-      const reason_report= document.getElementById('report_reason').value
-      const date_incident = document.getElementById('incident_date').value
-      
-
-      fetch("/report-api", {
-        method : "POST",
-        headers : {"Content-Type" : "application/json"},
-        body: JSON.stringify({
-              report_type : report_type,
-              report_reason : reason_report,
-              incident_date : date_incident
-        })
-      })
-
-      .then((res) => {
-        return res.json()
-      })
-      
-      .then((data) => {
-        if (data.result == "success") {
-          alert('성공적으로 신고 요청이 되었습니다');
-          all_report.reset();
-        }
-      }) 
-    }
-
-  
- 
-console.log('-----콘솔 입력창입니다------');
- 
-const reportForm = document.getElementById('report_id');
-const reportSubmitButton = document.getElementById('submit');
-const reportModal = document.getElementById('report_modal');
-const reportListingAddress = document.getElementById('reportListingAddress');
-const reportListingPhotos = document.getElementById('reportListingPhotos');
-const reportActionRow = document.createElement('div');
-const reportCancelButton = document.createElement('button');
-
-reportActionRow.className = 'report-actions';
-reportCancelButton.type = 'button';
-reportCancelButton.className = 'back cancel-btn';
-reportCancelButton.id = 'report_cancel';
-reportCancelButton.textContent = '취소하기';
-
-reportActionRow.appendChild(reportCancelButton);
-reportSubmitButton.parentNode.insertBefore(reportActionRow, reportSubmitButton);
-reportActionRow.appendChild(reportSubmitButton);
-
-reportCancelButton.addEventListener('click', () => {
-  reportModal.classList.remove('show');
-});
-
-function openReportModal(listing) {
-  const addressText = listing && listing.address ? listing.address.trim() : '';
-  const photoMarkup = listing ? getPhotoMarkup(listing) : '';
-
-  reportListingAddress.textContent = addressText || '주소 정보가 없습니다.';
-  reportListingPhotos.innerHTML = photoMarkup || '<p class="no-photo">등록된 사진이 없습니다.</p>';
-  reportModal.classList.add('show');
-}
-
-reportForm.addEventListener('submit', report_submit);
-
-let address_list = [];
 
     window.UploadPictures = function UploadPictures() {
       console.log('UploadPictures called');
@@ -818,161 +575,40 @@ let address_list = [];
         })
       }      
 
-   console.log("")
-  console.log(address_list)
-      
+    let rentlist = [];
 
-let rentlist = [];
-    
-  fetch('/give-api')
-      //then we convert them into json file.
-    .then((res1) => { 
-         return res1.json()
-      })
-      //the we get the json file of data
-    .then((data1) => {
-    
-      data1.forEach((rent) => {
-        rentlist.push(rent)
-      }) 
+    function showBaseCircles() {
+      AllCircles = rentlist.map((rent) =>
+        addRentMarker(rent, map, { opacity: 0.5, fillOpacity: 0.2 })
+      );
+      if (!userLocation && AllCircles.length) {
+        map.fitBounds(L.latLngBounds(AllCircles.map((circle) => circle.getLatLng())), { maxZoom: 13 });
+      }
+    }
 
-
-        
+    fetch({{ url_for('give_api') | tojson }})
+      .then((response) => response.json())
+      .then((listings) => {
+        rentlist = listings.filter((rent) => hasRentLocation(rent.latitude, rent.longitude));
+        showBaseCircles();
         initApplyButtonLogic();
-        // creating function so we can call this function later 
-        const callFunction = (rent) => {
-          const rentLat = rent.latitude;
-          const rentLon = rent.longitude;
 
-            
-            const newArray = getPhotoMarkup(rent);
-            
-            const AllCircle = L.circle([rentLat, rentLon], {
-              radius : 300,
-              opacity : 0.5,
-              fillOpacity : 0.2
-
-            }).addTo(map);  
-
-            
-            distance1 = L.latLng([lat,lon]);
-
-            distance2 = L.latLng([rentLat, rentLon]);
-
-            const distanceBetween = distance1.distanceTo(distance2)
-
-        
-            AllCircles.push(AllCircle);
-
-            AllCircle.bindTooltip(`${rent.payment} `, {
-                      permanent : true,
-                      direction : 'center',
-                      className : 'price-label'
-                }).openTooltip();
-          
-              AllCircle.addEventListener('click', () => {
-            
-              const ori_modal = document.getElementById('modal');
-              const modal_con = document.getElementById('modal_container');
-                      
-              modal_con.classList.add('show');
-                    
-              ori_modal.innerHTML = `
-                <div class="modal_inside">
-                  <div class="roomPhotos">
-                    ${newArray|| '<p class="no-photo">등록된 사진이 없습니다.</p>'}
-                </div>
-                <p> 월세: CAD $${rent.payment} </p>
-                <p> 거리: ${(distanceBetween / 1000).toFixed(1)} km <p>
-                <p> 룸 종류 : ${rent.TypeRoom} </p>
-                <p> 입주 가능일 : ${rent.avaliable_date} </p>
-                <p> 디파짓 : CAD $${rent.depositfees}  </p>
-                <p> 성별 : ${rent.gender} <p> 
-                <p> 연락처 : ${rent.contact} </p> 
-                <p> In-person viewing: ${rent.in_person_viewing || '정보 없음'} </p>
-                <p> 집 소개 : ${rent.introduction}</p> 
-                <div class="modal-actions">
-                  <button class="back cancel-btn" id="back"> 취소 </button>
-                  <button class="back report-btn" id="report"> 신고 </button>
-                </div>
-              </div>
-                `
-
-    
-                const close = document.getElementById('back');
-                const report_btn = document.getElementById('report');
-              
-               
-                close.addEventListener('click', () => {
-                  modal_con.classList.remove('show');
-              
-              })
-
-                report_btn.addEventListener('click', () => {
-                  modal_con.classList.remove('show');
-                  openReportModal(rent);
-                })
- 
-
-              
-                
-              
-            })       
-        
-          }; 
-        
-          
-        // this is you call for the function. 
-        data1.forEach(rents  => callFunction(rents))
-        
-        console.log(rentlist);
-        console.log(rentlist[0]?.address);
-
-
-
-
-        const button2 = document.getElementById("resetButton");
-          button2.addEventListener('click', () => {  
+        document.getElementById('resetButton').addEventListener('click', () => {
           clearFilteredMarkers();
           clearBaseCircles();
-          
           Object.keys(selection).forEach((key) => {
             selection[key] = null;
-          })
-
-
-        const resetMonth = document.getElementById('MonthPaying');
-
-        const resetDistance = document.getElementById("km_list");
-
-        document.getElementById('typePrivate').checked = false;
-        
-        document.getElementById('typeShared').checked = false;
-
-        document.getElementById('Whole_Unit').checked = false;
-
-        document.getElementById('Male').checked = false;
-        
-        document.getElementById('Female').checked = false;
-
-        resetMonth.value = "selectAll";
-
-        resetDistance.value = "selectAllKm"; 
-
-        availableDateFilter.value = "";
-
-        console.log(selection);
-
-        console.log(collectMarker);
-        
-        map.setView([lat, lon], 18);
-
-        data1.forEach(rent => callFunction(rent));  
-
-
-  })   
- 
-  })   
+          });
+          document.querySelectorAll('#filterSheet input[type="checkbox"]').forEach((input) => {
+            input.checked = false;
+          });
+          selectElement1.value = 'selectAll';
+          distanceFilter.value = 'selectAllKm';
+          availableDateFilter.value = '';
+          if (userLocation) map.setView(userLocation, 18);
+          showBaseCircles();
+        });
+      });
 
 
     // this is the object that we are going to store information 
@@ -995,10 +631,9 @@ let rentlist = [];
       })
 
 
-      const distance = document.getElementById('km_list')
       const availableDateFilter = document.getElementById('availableDateFilter');
       
-      const clickDistance = distance.addEventListener('change', (distance1) => {
+      distanceFilter.addEventListener('change', (distance1) => {
           const distanceValue = distance1.target.value;
           selection.Km_List = distanceValue === "selectAllKm" ? null : distanceValue;
           console.log(`현재 고객님은 ${distanceValue} 이내를 선택하셨습니다`);
@@ -1115,7 +750,6 @@ let rentlist = [];
 
         const selectedAvailableDate = parseAvailableDate(selection.DateAvaliable);
 
-        let matchedCount = 0;
 
           rentlist.forEach((data) => {
             
@@ -1126,18 +760,12 @@ let rentlist = [];
             
             console.log(`${MinNum} - ${payment} - ${MaxNum}`);
 
-            const distance1 = L.latLng([data.latitude, data.longitude]);
-                                          
-            const distance2 = L.latLng([lat,lon]);
-
-            //this calculate the distance between user and the rentList 
-            const totalDistance = distance1.distanceTo(distance2);
-          
             //  the integer number with greater than equal to minimum and less than equal to maximum.
             const payDiff = MinNum <= payment && payment <= MaxNum;
             
             // this is to show close rent list. 유저가 클릭했을때 
-            const distDiff = totalDistance <= Km_list;
+            const distDiff = Km_list === Infinity || (userLocation &&
+              distanceInMeters(userLocation.lat, userLocation.lng, data.latitude, data.longitude) <= Km_list);
 
             const listingAvailableDate = parseAvailableDate(data.avaliable_date);
             const availableDateMatch = selectedAvailableDate === null
@@ -1148,8 +776,8 @@ let rentlist = [];
             const room_type1 = selection.roomType === null
                                 ?  true
                                 : Array.isArray(selection.roomType)
-                                  ? selection.roomType.includes(data.TypeRoom)
-                                  : selection.roomType === data.TypeRoom;
+                                  ? selection.roomType.includes(data.type_room)
+                                  : selection.roomType === data.type_room;
 
             // gender option if we pick nothing true or pick all true. otherwise selection gender == must be equal to gender that users picked.
             const genderSelect = selection.gender === null
@@ -1160,88 +788,12 @@ let rentlist = [];
 
             
             
-            //distDiff <= Km_list and 
-            if (payDiff && distDiff && availableDateMatch && room_type1 && genderSelect ) {
-              
-              // 이미 있던 원들을 삭제해준다. 
-              matchedCount += 1;
-              
-              const marker = L.circle([data.latitude, data.longitude], {
-                radius : 300
-              }) .addTo(window.rentMarkerGroup);
+            if (payDiff && distDiff && availableDateMatch && room_type1 && genderSelect) {
+              collectMarker.push(addRentMarker(data, window.rentMarkerGroup));
+            }
+          });
 
-              console.log(`${data.name}  ${totalDistance.toFixed(0)}m, ${selection.roomType}, ${data.payment} `)
-              
-
-              marker.bindTooltip(`${data.payment} `, {
-                    permanent : true,
-                    direction : 'center',
-                    className : 'price-label'
-              }).openTooltip();
-
-              collectMarker.push(marker);
-              
-              console.log(`현재까지의 좌표 ${collectMarker}`)
-
-              // when you click the circles 
-              marker.addEventListener('click', () => {
-              
-
-              // we have to include the context inside the modal
-              const modals = document.getElementById('modal');
-              
-              
-              const modalshow = document.getElementById('modal_container');
-                
-                // By adding the show to class name it shows the modal_container.show as class
-              modalshow.classList.add('show');  
-                
-              
-              const photoHtml = getPhotoMarkup(data);
-
-            
-
-                modals.innerHTML = `
-                    <div class="modal_inside">
-                      <div class="roomPhotos">
-                        ${photoHtml || '<p class="no-photo">등록된 사진이 없습니다.</p>'}
-                      </div>
-                      
-
-                      <p>  월세 : CAD $${data.payment} </p>
-                      <p> 거리 :  ${(totalDistance / 1000).toFixed(1)}km </p>
-                      <p> 룸 종류 : ${data.TypeRoom} </p>
-                      <p> 입주 가능일 : ${data.avaliable_date} </p>
-                      <p> 디파짓 : CAD $${data.depositfees} </p>
-                      <p> 성별 : ${data.gender} </p>   
-                      <p> 연락처 : ${data.contact} </p> 
-                      <p> In-person viewing: ${data.in_person_viewing || '정보 없음'} </p>
-                      <p> 집 소개 : ${data.introduction} </p>
-
-                      <div class="modal-actions">
-                        <button class="back cancel-btn" id="back"> 취소 </button>
-                        <button class="back report-btn" id="report"> 신고 </button>
-                      </div>
-                      `
-              const modalClose = document.getElementById('back');
-              const reportButton = document.getElementById('report');
-
-              modalClose.addEventListener('click', () => {
-                    modalshow.classList.remove('show');
-
-
-              
-              })
-
-              reportButton.addEventListener('click', () => {
-                    modalshow.classList.remove('show');
-                    openReportModal(data);
-              })
-            }) 
-          }
-        })
-
-        if (matchedCount > 0) {
+        if (collectMarker.length > 0) {
           map.setView(collectMarker[0].getLatLng(), 13);
         }
    
@@ -1346,9 +898,7 @@ let rentlist = [];
   <div class="container" style = "margin-top: 15px;">
   <h4 style="color:white; margin-left:10px;">룸 타입</h4>
   
-  <div class = container1>
-
-    <label id = "roomType">
+    <div class="container1" id="roomType">
       <label style="color:white;">
         <input name = "roomType" type="checkbox" id="typePrivate" value="룸 렌트"> 룸렌트(Room)
       </label>
