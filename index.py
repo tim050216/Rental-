@@ -2,6 +2,7 @@ from contextlib import closing
 from flask import Flask, abort, render_template, jsonify, request, redirect, url_for
 import json
 import re
+import requests
 from geopy.geocoders import Nominatim
 import os
 from werkzeug.utils import secure_filename
@@ -423,6 +424,23 @@ def build_chart_data(columns, rows):
   return {"quarters": quarters, "series": series}
 
 
+def crime_rate(total_mean, total_std, x):
+  z_score = x - total_mean / total_std
+
+  if z_score >= 3:
+    return "매우높음"
+
+  elif z_score >= 2:
+    return "높음"
+
+  elif z_score >= 1:
+    return "보통"
+
+  elif z_score <= -1:
+    return "낮음"
+
+
+
 @app.route("/kpi", methods = ['GET'])
 def kpi():
 
@@ -469,6 +487,13 @@ def kpi():
   print("assault_df_std =", assault_df_std)
   print('breakenter_std = ', breakenter_std)
   print('robbery_std = ', robbery_std)
+
+  total_mean = crime_df_assault_mean + crime_df_breakenter_mean +  crime_df_robbery_mean
+  total_std = assault_df_std + breakenter_std + robbery_std
+
+  print(total_mean)
+  print(total_std)
+  
   
   return render_template(
     "kpi.html",
@@ -480,18 +505,29 @@ def kpi():
     error = error
   )
 
-  @app.route('area')
-  def area():
-    response = requests.get(
-    "https://gis.toronto.ca/arcgis/rest/services/cot_geospatial26/FeatureServer/71/query",
-    params={
-        "where": "1=1",
-        "outFields": "AREA_NAME",
-        "outSR": 4326,      # 위도·경도로 받기
-        "f": "geojson",
-    },
-    timeout=60,
-)
+
+@app.route('/area')
+def area():
+    try:
+        response = requests.get(
+            "https://gis.toronto.ca/arcgis/rest/services/cot_geospatial26/FeatureServer/71/query",
+            params={
+                "where": "1=1",
+                "outFields": "AREA_NAME",
+                "outSR": 4326,      # 위도·경도로 받기
+                "f": "geojson",
+            },
+            timeout=60,
+        )
+        response.raise_for_status()
+        data = response.json()
+    except (requests.RequestException, ValueError):
+        return {"error": "토론토시 서버에서 받지 못했습니다"}, 502
+
+    if not isinstance(data, dict) or not data.get("features"):
+        return {"error": "경계 데이터가 없습니다"}, 502
+
+    return data
 
 
 

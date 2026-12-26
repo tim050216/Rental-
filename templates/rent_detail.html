@@ -53,6 +53,11 @@
           {% endif %}
         </div>
         <div><dt>연락처</dt><dd>{{ rent.contact or rent.phone_number or '정보 없음' }}</dd></div>
+        <div>
+          <dt>매물 지역</dt>
+          <dd id="rent-area" data-url="{{ url_for('area') }}" aria-live="polite">위치 정보 없음</dd>
+        </div>
+        <div><dt>위도 · 경도</dt><dd id="rent-coordinates">위치 정보 없음</dd></div>
       </dl>
     </section>
 

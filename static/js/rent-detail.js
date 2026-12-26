@@ -7,11 +7,53 @@ mapLink.addEventListener('click', (event) => {
   }
 });
 
+// GeoJSON 좌표 순서는 [경도, 위도]. 경계선 위의 점도 해당 지역에 포함합니다.
+function containsPoint(rings, lon, lat) {
+  let inside = false;
+  for (const ring of rings) {
+    // 내부 구멍도 교차 횟수에 포함합니다.
+    for (let i = 1; i < ring.length; i++) {
+      const [x1, y1] = ring[i - 1];
+      const [x2, y2] = ring[i];
+      if (lat < Math.min(y1, y2) || lat > Math.max(y1, y2)) continue;
+      if (y1 === y2) {
+        if (lon >= Math.min(x1, x2) && lon <= Math.max(x1, x2)) return true;
+        continue;
+      }
+      const x = x1 + (lat - y1) * (x2 - x1) / (y2 - y1);
+      if (Math.abs(x - lon) < 1e-10) return true;
+      if ((y1 > lat) !== (y2 > lat) && x > lon) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+async function showRentArea(lat, lon) {
+  const area = document.getElementById('rent-area');
+  area.textContent = '지역 확인 중…';
+  try {
+    const response = await fetch(area.dataset.url);
+    if (!response.ok) throw new Error('지역 조회 실패');
+    const { features } = await response.json();
+    const match = features.find(({ geometry }) => {
+      if (geometry?.type === 'Polygon') return containsPoint(geometry.coordinates, lon, lat);
+      return geometry?.type === 'MultiPolygon' &&
+        geometry.coordinates.some(polygon => containsPoint(polygon, lon, lat));
+    });
+    area.textContent = match?.properties?.AREA_NAME || '일치하는 지역 없음';
+  } catch {
+    area.textContent = '지역을 불러오지 못했습니다';
+  }
+}
+
 const distance = document.getElementById('rent-distance');
 if (distance) {
   const listingLat = Number(distance.dataset.lat);
   const listingLon = Number(distance.dataset.lon);
-  if (hasRentLocation(listingLat, listingLon)) {
+  if (hasRentLocation(listingLat, listingLon) && Math.abs(listingLat) <= 90 && Math.abs(listingLon) <= 180) {
+    document.getElementById('rent-coordinates').textContent =
+      `${listingLat.toFixed(6)}, ${listingLon.toFixed(6)}`;
+    showRentArea(listingLat, listingLon);
     getGPS((lat, lon) => {
       const meters = distanceInMeters(lat, lon, listingLat, listingLon);
       distance.textContent = `${(meters / 1000).toFixed(1)} km`;
