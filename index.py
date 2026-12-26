@@ -355,15 +355,41 @@ def crime_rate(mean, std, x):
 def rent_detail(rent_id):
 
   try:
-    with closing(get_db()) as conn, conn.cursor() as cursor:
-      cursor.execute("SELECT * FROM TTC_line")
-      rows = cursor.fetchall()
-      columns = [col[0] for col in cursor.description]
+    conn = get_db()
+    cursor = conn.cursor()
+
+
+    cursor.execute("""
+      SELECT latitude, longitude
+      FROM rent_list WHERE id = %s 
+
+    """, (rent_id,))
+
+    location = cursor.fetchone()
+
+    if location is None:
+      abort(404)
+
+    latlondict = {
+      'latitude' : location['latitude'],
+      'longitude' : location['longitude']
+    }
+
+    print(latlondict)
+  
+       
+    cursor.execute(""" 
+    SELECT *  FROM TTC_stop
+    """)
+
+    rows = cursor.fetchall()
+    columns = [col[0] for col in cursor.description]
 
     df = pd.DataFrame(rows, columns=columns)
-    print(df)
-  except psycopg2.Error as error:
-    app.logger.warning("TTC 노선 데이터를 불러오지 못했습니다: %s", error)
+
+    latlons= [df['latitude'], df['longitude']].todict('records')
+    
+    print(latlons)
 
   with closing(get_db()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
     cursor.execute(
