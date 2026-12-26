@@ -327,8 +327,44 @@ def rent_photos(value):
   return [photo for photo in value if isinstance(photo, str) and photo.strip()]
 
 
-@app.get('/rent/<int:rent_id>')
+
+def crime_rate(mean, std, x):
+  if pd.isna(x) or pd.isna(mean) or pd.isna(std) or std == 0:
+    return "데이터 없음"
+
+  z_score = (x - mean) / std
+
+  if z_score >= 3:
+    return "매우높음"
+
+  elif z_score >= 2:
+    return "높음"
+
+  elif z_score >= 1:
+    return "약간 높음"
+
+  elif z_score >= -1:
+    return "보통"
+
+  else:
+    return '낮음'
+
+
+
+@app.route('/rent/<int:rent_id>')
 def rent_detail(rent_id):
+
+  try:
+    with closing(get_db()) as conn, conn.cursor() as cursor:
+      cursor.execute("SELECT * FROM TTC_line")
+      rows = cursor.fetchall()
+      columns = [col[0] for col in cursor.description]
+
+    df = pd.DataFrame(rows, columns=columns)
+    print(df)
+  except psycopg2.Error as error:
+    app.logger.warning("TTC 노선 데이터를 불러오지 못했습니다: %s", error)
+
   with closing(get_db()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
     cursor.execute(
       "SELECT * FROM rent_list WHERE id = %s AND status = 'approved'",
@@ -339,7 +375,29 @@ def rent_detail(rent_id):
   if rent is None:
     abort(404)
   rent["photos"] = rent_photos(rent["photos"])
-  return render_template("rent_detail.html", rent=rent)
+
+  area_name = request.args.get("area_name", "").strip()
+  assault = breakenter = robbery = "데이터 없음"
+
+  if area_name:
+    try:
+      crime_df = pd.read_csv(os.environ["FILE_PATH"], index_col="NEIGHBOURHOOD_NAME")
+      row = crime_df.loc[area_name]
+      mean = crime_df.mean(numeric_only=True)
+      std = crime_df.std(numeric_only=True)
+      assault = crime_rate(mean["ASSAULT_RATE_2025"], std["ASSAULT_RATE_2025"], row["ASSAULT_RATE_2025"])
+      breakenter = crime_rate(mean["BREAKENTER_RATE_2025"], std["BREAKENTER_RATE_2025"], row["BREAKENTER_RATE_2025"])
+      robbery = crime_rate(mean["ROBBERY_RATE_2025"], std["ROBBERY_RATE_2025"], row["ROBBERY_RATE_2025"])
+    except (OSError, ValueError, KeyError) as error:
+      app.logger.warning("매물 지역의 범죄율을 찾지 못했습니다: %s", error)
+
+  return render_template(
+    "rent_detail.html", rent=rent, area_name=area_name,
+    assault=assault, breakenter=breakenter, robbery=robbery
+  )
+
+ 
+  
 
 
 @app.get('/give-api')
@@ -424,20 +482,7 @@ def build_chart_data(columns, rows):
   return {"quarters": quarters, "series": series}
 
 
-def crime_rate(total_mean, total_std, x):
-  z_score = x - total_mean / total_std
 
-  if z_score >= 3:
-    return "매우높음"
-
-  elif z_score >= 2:
-    return "높음"
-
-  elif z_score >= 1:
-    return "보통"
-
-  elif z_score <= -1:
-    return "낮음"
 
 
 
@@ -467,32 +512,9 @@ def kpi():
 
   print(df_table) 
 
-  crime_df = pd.read_csv(os.getenv('FILE_PATH'))
 
-  print(crime_df)
 
-  crime_df_assault_mean = crime_df['ASSAULT_RATE_2025'].mean()
-  crime_df_breakenter_mean = crime_df['BREAKENTER_RATE_2025'].mean()
-  crime_df_robbery_mean = crime_df['ROBBERY_RATE_2025'].mean()
 
-  assault_df_std = crime_df['ASSAULT_RATE_2025'].std()
-  breakenter_std = crime_df['BREAKENTER_RATE_2025'].std()
-  robbery_std = crime_df['ROBBERY_RATE_2025'].std()
-
-  
-  print("assault = ",crime_df_assault_mean)
-  print("breakenter = ",crime_df_breakenter_mean)
-  print("robbery = ",crime_df_robbery_mean)
-
-  print("assault_df_std =", assault_df_std)
-  print('breakenter_std = ', breakenter_std)
-  print('robbery_std = ', robbery_std)
-
-  total_mean = crime_df_assault_mean + crime_df_breakenter_mean +  crime_df_robbery_mean
-  total_std = assault_df_std + breakenter_std + robbery_std
-
-  print(total_mean)
-  print(total_std)
   
   
   return render_template(

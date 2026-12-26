@@ -5,6 +5,36 @@
   height:100dvh;
 }
 
+#map .neighbourhood-polygon {
+  stroke-opacity: var(--area-border-opacity, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#map .neighbourhood-polygon:is(:hover, :active, :focus) {
+  stroke-opacity: 1;
+  fill-opacity: 0.16;
+  outline: none;
+}
+
+#map .neighbourhood-polygon:focus-visible {
+  stroke-width: 2.5px;
+}
+
+#map .neighbourhood-label {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #183e52;
+  font-weight: 650;
+  text-shadow: 0 0 3px white, 0 0 3px white;
+  pointer-events: none;
+}
+
+#map .neighbourhood-label::before {
+  display: none;
+}
+
 html,body{
   margin:0;
   background:#020617;
@@ -461,6 +491,26 @@ html.rent-page,
 .rent-facts dd {
   margin: 2px 0 0;
   font-weight: 650;
+}
+
+.rent-crime-note {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.rent-crime-grades {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px 8px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  text-align: center;
+}
+
+.rent-crime-grades dd[data-grade="높음"],
+.rent-crime-grades dd[data-grade="매우높음"] {
+  color: #9a3412;
 }
 
 .rent-description {

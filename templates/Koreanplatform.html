@@ -391,24 +391,45 @@ async function loadAreas() {
     }
 
     // 매물 원(overlayPane, 400)보다 아래에 경계를 그립니다.
-    map.createPane('areas').style.zIndex = 350;
+    const areaPane = map.createPane('areas');
+    areaPane.style.zIndex = 350;
+    function updateBoundaryOpacity() {
+      // 줌 11에서는 40%, 줌 14부터는 100%로 경계선을 표시합니다.
+      const zoomStepsOut = Math.max(0, 14 - map.getZoom());
+      const opacity = Math.max(0.4, 1 - zoomStepsOut * 0.2);
+      areaPane.style.setProperty('--area-border-opacity', opacity);
+    }
+    updateBoundaryOpacity();
+    map.on('zoomend', updateBoundaryOpacity);
+
     L.geoJSON(data, {
       pane: 'areas',
-      style: { color: '#26688a', weight: 1.5, fillOpacity: 0.06 },
+      className: 'neighbourhood-polygon',
+      style: { color: '#26688a', weight: 1.5, fillOpacity: 0 },
       onEachFeature(feature, layer) {
         const name = feature.properties?.AREA_NAME;
+        layer.on('add', () => {
+          const path = layer.getElement();
+          if (path) {
+            path.setAttribute('tabindex', '0');
+            path.setAttribute('aria-label', name || '지역 경계');
+          }
+        });
+        layer.on('click', () => layer.getElement()?.focus({ preventScroll: true }));
         if (!name) return;
         const label = document.createElement('span');
         label.textContent = name;
-        layer.bindTooltip(label, { sticky: true });
+        layer.bindTooltip(label, { sticky: true, className: 'neighbourhood-label' });
       }
     }).addTo(map);
+    return data.features;
   } catch (error) {
     console.warn('토론토 지역 경계를 표시하지 못했습니다.', error);
+    return [];
   }
 }
 
-loadAreas();
+const areaFeatures = loadAreas();
 
 let AllCircles = [];
 let collectMarker = [];
@@ -444,7 +465,12 @@ function addRentMarker(rent, layer, style = {}) {
     direction: 'center',
     className: 'price-label'
   }).openTooltip();
-  marker.on('click', () => window.location.assign(rent.detail_url));
+  marker.on('click', async () => {
+    const areaName = findRentAreaName(await areaFeatures, rent.latitude, rent.longitude);
+    const url = new URL(rent.detail_url, window.location.href);
+    url.searchParams.set('area_name', areaName);
+    window.location.assign(url);
+  });
   return marker;
 }
 
