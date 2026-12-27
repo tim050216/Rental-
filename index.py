@@ -11,9 +11,14 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
 import sqlite3
+import osmnx as ox
+import networkx as nx
+
 
 # index.py와 같은 폴더의 .env를 읽어서 os.getenv()로 쓸 수 있게 함
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+
+
 
 
 app = Flask(__name__)
@@ -350,56 +355,78 @@ def crime_rate(mean, std, x):
     return '낮음'
 
 
+def TTC_STOP(latlondict, latlons):
+    G = ox.graph_from_point(
+        (latlondict['latitude'], latlondict['longitude']),
+        dist=1000,
+        network_type="walk"
+    )
+
+    start_node = ox.distance.nearest_nodes(
+        G,
+        X=latlondict['longitude'],
+        Y=latlondict['latitude']
+    )
+
+    distances = nx.single_source_dijkstra_path_length(
+        G,
+        start_node,
+        cutoff=500,
+        weight="length"
+    )
+
+    nearby_stops = []
+
+  
+
 
 @app.route('/rent/<int:rent_id>')
 def rent_detail(rent_id):
-
+  conn = get_db()
   try:
-    conn = get_db()
     cursor = conn.cursor()
-
-
     cursor.execute("""
-      SELECT latitude, longitude
-      FROM rent_list WHERE id = %s 
-
+      SELECT * FROM rent_list
+      WHERE id = %s AND status = 'approved'
     """, (rent_id,))
 
     location = cursor.fetchone()
-
     if location is None:
       abort(404)
 
+    columns = [col[0] for col in cursor.description]
+    rent = dict(zip(columns, location))
+
     latlondict = {
-      'latitude' : location['latitude'],
-      'longitude' : location['longitude']
-    }
+      'latitude': rent['latitude'],
+      'longitude': rent['longitude']
+    }  
 
     print(latlondict)
-  
-       
-    cursor.execute(""" 
-    SELECT *  FROM TTC_stop
-    """)
 
-    rows = cursor.fetchall()
-    columns = [col[0] for col in cursor.description]
+    try:
+      cursor.execute("""
+        SELECT stop_lat AS latitude, stop_lon AS longitude
+        FROM "TTC_stop"
+      """)
+      rows = cursor.fetchall()
+      columns = [col[0] for col in cursor.description]
+      df = pd.DataFrame(rows, columns=columns)
 
-    df = pd.DataFrame(rows, columns=columns)
+      latlons = df[['latitude', 'longitude']].to_dict('records')
+      print(latlon) 
 
-    latlons= [df['latitude'], df['longitude']].todict('records')
+
     
-    print(latlons)
 
-  with closing(get_db()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
-    cursor.execute(
-      "SELECT * FROM rent_list WHERE id = %s AND status = 'approved'",
-      (rent_id,)
-    )
-    rent = cursor.fetchone()
 
-  if rent is None:
-    abort(404)
+    except psycopg2.Error:
+      app.logger.exception("TTC 정류장 좌표를 불러오지 못했습니다.")
+  finally:
+    conn.close()
+
+  
+
   rent["photos"] = rent_photos(rent["photos"])
 
   area_name = request.args.get("area_name", "").strip()
