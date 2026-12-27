@@ -58,6 +58,10 @@
           <dt>매물 지역</dt>
           <dd id="rent-area" data-url="{{ url_for('area') }}" aria-live="polite">{{ area_name or '지역 정보 없음' }}</dd>
         </div>
+        <div>
+          <dt>도보 500m 이내 TTC 정류장</dt>
+          <dd>{% if ttc_stop_count is not none %}{{ ttc_stop_count }}개{% else %}정보 없음{% endif %}</dd>
+        </div>
       </dl>
     </section>
 

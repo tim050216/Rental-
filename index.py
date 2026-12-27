@@ -15,6 +15,7 @@ import osmnx as ox
 import networkx as nx
 
 
+
 # index.py와 같은 폴더의 .env를 읽어서 os.getenv()로 쓸 수 있게 함
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
@@ -355,29 +356,83 @@ def crime_rate(mean, std, x):
     return '낮음'
 
 
+try:
+  with closing(get_db()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
+    cursor.execute("""
+      SELECT stop_lat AS latitude, stop_lon AS longitude
+      FROM "TTC_stop"
+    """)
+    latlons = cursor.fetchall()
+except (psycopg2.Error, RuntimeError):
+  latlons = None
+  app.logger.exception("TTC 정류장 좌표를 불러오지 못했습니다.")
+
+
+def coordinates_to_float(record):
+    if pd.isna(record["latitude"]) or pd.isna(record["longitude"]):
+        return None
+    return {
+        "latitude": float(record["latitude"]),
+        "longitude": float(record["longitude"]),
+    }
+
+
 def TTC_STOP(latlondict, latlons):
+    latlondict = coordinates_to_float(latlondict)
+    if latlondict is None:
+        return []
+
+    latitude = latlondict["latitude"]
+    longitude = latlondict["longitude"]
+    max_distance = 500
+
+    # 직선거리부터 확인해 도보 거리를 계산할 정류장을 고릅니다.
+    candidates = []
+    for stop in latlons:
+        stop = coordinates_to_float(stop)
+        if stop is None:
+            continue
+        direct_distance = ox.distance.great_circle(
+            latitude, longitude, stop["latitude"], stop["longitude"]
+        )
+        if direct_distance <= max_distance:
+            candidates.append(stop)
+
+    if not candidates:
+        return []
+
     G = ox.graph_from_point(
-        (latlondict['latitude'], latlondict['longitude']),
-        dist=1000,
+        (latitude, longitude),
+        dist=max_distance,
         network_type="walk"
     )
 
-    start_node = ox.distance.nearest_nodes(
-        G,
-        X=latlondict['longitude'],
-        Y=latlondict['latitude']
-    )
-
+    start_node = ox.distance.nearest_nodes(G, X=longitude, Y=latitude)
     distances = nx.single_source_dijkstra_path_length(
         G,
         start_node,
-        cutoff=500,
+        cutoff=max_distance,
         weight="length"
     )
 
+    # 후보 정류장에 가장 가까운 도로 노드를 한 번에 찾습니다.
+    stop_nodes = ox.distance.nearest_nodes(
+        G,
+        X=[stop["longitude"] for stop in candidates],
+        Y=[stop["latitude"] for stop in candidates],
+    )
     nearby_stops = []
+    for stop, stop_node in zip(candidates, stop_nodes):
+        distance = distances.get(stop_node)
+        if distance is not None:
+            nearby_stops.append({
+                "latitude": stop["latitude"],
+                "longitude": stop["longitude"],
+                "distance": distance
+            })
 
-  
+    return nearby_stops
+
 
 
 @app.route('/rent/<int:rent_id>')
@@ -396,36 +451,18 @@ def rent_detail(rent_id):
 
     columns = [col[0] for col in cursor.description]
     rent = dict(zip(columns, location))
-
-    latlondict = {
-      'latitude': rent['latitude'],
-      'longitude': rent['longitude']
-    }  
-
-    print(latlondict)
-
-    try:
-      cursor.execute("""
-        SELECT stop_lat AS latitude, stop_lon AS longitude
-        FROM "TTC_stop"
-      """)
-      rows = cursor.fetchall()
-      columns = [col[0] for col in cursor.description]
-      df = pd.DataFrame(rows, columns=columns)
-
-      latlons = df[['latitude', 'longitude']].to_dict('records')
-      print(latlon) 
-
-
-    
-
-
-    except psycopg2.Error:
-      app.logger.exception("TTC 정류장 좌표를 불러오지 못했습니다.")
   finally:
     conn.close()
 
-  
+  ttc_stop_count = None
+  latitude = rent["latitude"]
+  longitude = rent["longitude"]
+  has_location = pd.notna(latitude) and pd.notna(longitude) and (latitude, longitude) != (0, 0)
+  if has_location and latlons is not None:
+    try:
+      ttc_stop_count = len(TTC_STOP(rent, latlons))
+    except Exception:
+      app.logger.exception("매물 %s의 주변 TTC 정류장을 조회하지 못했습니다.", rent_id)
 
   rent["photos"] = rent_photos(rent["photos"])
 
@@ -446,6 +483,7 @@ def rent_detail(rent_id):
 
   return render_template(
     "rent_detail.html", rent=rent, area_name=area_name,
+    ttc_stop_count=ttc_stop_count,
     assault=assault, breakenter=breakenter, robbery=robbery
   )
 
