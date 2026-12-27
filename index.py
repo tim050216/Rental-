@@ -377,6 +377,19 @@ def coordinates_to_float(record):
     }
 
 
+def TTC_TYPE(ttc_route_df):
+    route_type = pd.to_numeric(ttc_route_df["route_type"], errors="coerce")
+    subway = ttc_route_df[route_type == 1]
+    street_car = ttc_route_df[route_type == 0]
+    bus = ttc_route_df[route_type == 3]
+
+    return {
+        "subway": subway,
+        "street_car": street_car,
+        "bus": bus,
+    }
+
+
 def TTC_STOP(latlondict, latlons):
     latlondict = coordinates_to_float(latlondict)
     if latlondict is None:
@@ -408,6 +421,7 @@ def TTC_STOP(latlondict, latlons):
     )
 
     start_node = ox.distance.nearest_nodes(G, X=longitude, Y=latitude)
+
     distances = nx.single_source_dijkstra_path_length(
         G,
         start_node,
@@ -433,11 +447,10 @@ def TTC_STOP(latlondict, latlons):
 
     return nearby_stops
 
-
-
 @app.route('/rent/<int:rent_id>')
 def rent_detail(rent_id):
   conn = get_db()
+
   try:
     cursor = conn.cursor()
     cursor.execute("""
@@ -451,6 +464,15 @@ def rent_detail(rent_id):
 
     columns = [col[0] for col in cursor.description]
     rent = dict(zip(columns, location))
+
+    cursor.execute('SELECT * FROM "TTC_routes"')
+    route_columns = [desc[0] for desc in cursor.description]
+    ttc_route_df = pd.DataFrame(cursor.fetchall(), columns=route_columns)
+    ttc_type = TTC_TYPE(ttc_route_df)
+
+    print(ttc_type["subway"])
+    print(ttc_type["street_car"])
+    print(ttc_type["bus"])
   finally:
     conn.close()
 
