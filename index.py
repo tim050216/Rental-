@@ -358,14 +358,19 @@ def crime_rate(mean, std, x):
 
 try:
   with closing(get_db()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
+    
     cursor.execute("""
       SELECT stop_lat AS latitude, stop_lon AS longitude
-      FROM "TTC_stop"
+      FROM "TTC_stop"  
     """)
+
     latlons = cursor.fetchall()
+
 except (psycopg2.Error, RuntimeError):
   latlons = None
   app.logger.exception("TTC 정류장 좌표를 불러오지 못했습니다.")
+
+
 
 
 def coordinates_to_float(record):
@@ -465,7 +470,7 @@ def rent_detail(rent_id):
     columns = [col[0] for col in cursor.description]
     rent = dict(zip(columns, location))
 
-    cursor.execute('SELECT * FROM "TTC_routes"')
+    cursor.execute('SELECT * FROM "TTC_route"')
     route_columns = [desc[0] for desc in cursor.description]
     ttc_route_df = pd.DataFrame(cursor.fetchall(), columns=route_columns)
     ttc_type = TTC_TYPE(ttc_route_df)
