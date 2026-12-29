@@ -360,11 +360,27 @@ try:
   with closing(get_db()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
     
     cursor.execute("""
-      SELECT stop_lat AS latitude, stop_lon AS longitude
+      SELECT stop_lat AS latitude, stop_lon AS longitude,
+             location_type, parent_station
       FROM "TTC_stop"  
     """)
 
     latlons = cursor.fetchall()
+    stop_columns = [desc[0] for desc in cursor.description]
+    ttc_stop_df = pd.DataFrame(latlons, columns= stop_columns)
+
+    street_station = ttc_stop_df[
+      (ttc_stop_df['location_type'] == 0) & 
+      (ttc_stop_df["parent_station"].isna())]
+
+
+    
+    LRT_and_subway_station = ttc_stop_df[ttc_stop_df['location_type'] == 1]
+
+    
+    print("street bus", len(street_station))
+    print('LRT and Subway_station', len(LRT_and_subway_station))
+    
 
 except (psycopg2.Error, RuntimeError):
   latlons = None
@@ -434,7 +450,7 @@ def TTC_STOP(latlondict, latlons):
         weight="length"
     )
 
-    # 후보 정류장에 가장 가까운 도로 노드를 한 번에 찾습니다.
+
     stop_nodes = ox.distance.nearest_nodes(
         G,
         X=[stop["longitude"] for stop in candidates],
@@ -475,9 +491,9 @@ def rent_detail(rent_id):
     ttc_route_df = pd.DataFrame(cursor.fetchall(), columns=route_columns)
     ttc_type = TTC_TYPE(ttc_route_df)
 
-    print(ttc_type["subway"])
-    print(ttc_type["street_car"])
-    print(ttc_type["bus"])
+    
+
+    
   finally:
     conn.close()
 
@@ -513,9 +529,6 @@ def rent_detail(rent_id):
     ttc_stop_count=ttc_stop_count,
     assault=assault, breakenter=breakenter, robbery=robbery
   )
-
- 
-  
 
 
 @app.get('/give-api')
@@ -598,10 +611,6 @@ def build_chart_data(columns, rows):
       series.append({"name": str(row[0]).strip(), "points": points})
 
   return {"quarters": quarters, "series": series}
-
-
-
-
 
 
 @app.route("/kpi", methods = ['GET'])
