@@ -211,5 +211,24 @@
         ],
         "latitude": 43.7543217,
         "longitude": -79.4491057
+    },
+    {
+        "address": "7440 bathurst street",
+        "payment": 2300,
+        "TypeRoom": "전체 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": 197,
+        "introduction": " ",
+        "avaliable_date": "2026-12-24",
+        "gender": "남자",
+        "contact": "6375193237",
+        "in_person_viewing": "가능",
+        "photos": [
+            "142a895cccf919a8474ee8a5deb97fe0.jpg",
+            "60684ec30d57dbecc6263f41d01ecb5d.jpg"
+        ],
+        "latitude": 43.804236,
+        "longitude": -79.4496953
     }
 ]

@@ -107,3 +107,29 @@ reportForm.addEventListener('submit', async (event) => {
     reportSubmit.disabled = false;
   }
 });
+
+const rentMap = document.getElementById('rent-map');
+if (rentMap && window.L) {
+  const home = [Number(rentMap.dataset.lat), Number(rentMap.dataset.lon)];
+  const map = L.map(rentMap, { scrollWheelZoom: false }).setView(home, 15);
+
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  L.marker(home, { alt: '매물 위치' }).addTo(map).bindPopup('매물 위치');
+
+  function showStops(stops, name, color, radius) {
+    stops.forEach((stop) => {
+      const label = document.createElement('span');
+      label.textContent = `${stop.name || name} · 도보 약 ${Math.round(stop.distance)}m`;
+      L.circleMarker([stop.latitude, stop.longitude], {
+        radius, color: 'white', weight: 2, fillColor: color, fillOpacity: 1
+      }).addTo(map).bindTooltip(label);
+    });
+  }
+
+  showStops(JSON.parse(rentMap.dataset.streetStops), '버스 정류장', '#2a78d6', 7);
+  showStops(JSON.parse(rentMap.dataset.stations), '지하철 · LRT 역', '#eb6834', 10);
+}

@@ -493,6 +493,33 @@ html.rent-page,
   font-weight: 650;
 }
 
+#rent-map {
+  height: 300px;
+  border-radius: 12px;
+  isolation: isolate;
+}
+
+.rent-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.rent-map-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+
+.rent-map-legend .is-street::before { background: #2a78d6; }
+.rent-map-legend .is-station::before { background: #eb6834; }
+
 .rent-crime-note {
   margin: 0 0 12px;
   color: var(--muted);

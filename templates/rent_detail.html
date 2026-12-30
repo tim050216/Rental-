@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ rent.address or '렌트 매물 상세' }} · GeoList</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script defer src="{{ url_for('static', filename='js/rent-location.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/rent-detail.js') }}"></script>
 </head>
@@ -59,20 +63,38 @@
           <dd id="rent-area" data-url="{{ url_for('area') }}" aria-live="polite">{{ area_name or '지역 정보 없음' }}</dd>
         </div>
         <div>
-          <dt>도보 500m 이내 TTC 정류장</dt>
-          <dd>{% if ttc_stop_count is not none %}{{ ttc_stop_count }}개{% else %}정보 없음{% endif %}</dd>
+          <dt>도보 500m 이내 버스 정류장</dt>
+          <dd>{% if street_stops is not none %}{{ street_stops|length }}개{% else %}정보 없음{% endif %}</dd>
+        </div>
+        <div>
+          <dt>도보 500m 이내 지하철 · LRT 역</dt>
+          <dd>{% if stations is not none %}{{ stations|length }}개{% else %}정보 없음{% endif %}</dd>
         </div>
       </dl>
     </section>
 
+    {% if has_location %}
+      <section>
+        <h2>주변 TTC 정류장</h2>
+        <div id="rent-map" data-lat="{{ rent.latitude }}" data-lon="{{ rent.longitude }}"
+          data-street-stops='{{ (street_stops or [])|tojson }}'
+          data-stations='{{ (stations or [])|tojson }}'></div>
+        <p class="rent-map-legend">
+          <span class="is-street">버스 정류장</span>
+          <span class="is-station">지하철 · LRT 역</span>
+          점에 마우스를 올리거나 누르면 이름이 나와요.
+        </p>
+      </section>
+    {% endif %}
+
     <section>
       <h2>2025년 지역 범죄 통계</h2>
-      <p class="rent-crime-note">토론토 158개 지역의 항목별 평균과 비교한 등급이에요.</p>
+      <p class="rent-crime-note">토론토 158개 지역의 항목별 평균과 비교한 등급과 차이예요.</p>
       <dl class="rent-facts rent-crime-grades">
-        {% for label, grade in [('폭행', assault), ('침입 절도', breakenter), ('강도', robbery)] %}
+        {% for label, grade, percent in [('폭행', assault, assault_percent), ('침입 절도', breakenter, breakenter_percent), ('강도', robbery, robbery_percent)] %}
           <div>
             <dt>{{ label }}</dt>
-            <dd data-grade="{{ grade }}">{{ '매우 높음' if grade == '매우높음' else grade }}</dd>
+            <dd data-grade="{{ grade }}">{{ '매우 높음' if grade == '매우높음' else grade }}{% if percent %} · {{ percent }}{% endif %}</dd>
           </div>
         {% endfor %}
       </dl>

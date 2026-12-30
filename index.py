@@ -356,11 +356,22 @@ def crime_rate(mean, std, x):
     return '낮음'
 
 
+def crime_percent(mean, x):
+  if pd.isna(x) or pd.isna(mean) or mean == 0:
+    return ""
+
+  percent = round((x - mean) / mean * 100)
+
+  if percent == 0:
+    return "평균과 비슷"
+  return f"평균보다 {abs(percent)}% {'높음' if percent > 0 else '낮음'}"
+
+
 try:
   with closing(get_db()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
     
     cursor.execute("""
-      SELECT stop_lat AS latitude, stop_lon AS longitude,
+      SELECT stop_name, stop_lat AS latitude, stop_lon AS longitude,
              location_type, parent_station
       FROM "TTC_stop"  
     """)
@@ -380,6 +391,7 @@ try:
     
     print("street bus", len(street_station))
     print('LRT and Subway_station', len(LRT_and_subway_station))
+
     
 
 except (psycopg2.Error, RuntimeError):
@@ -422,10 +434,11 @@ def TTC_STOP(latlondict, latlons):
 
     # 직선거리부터 확인해 도보 거리를 계산할 정류장을 고릅니다.
     candidates = []
-    for stop in latlons:
-        stop = coordinates_to_float(stop)
+    for record in latlons:
+        stop = coordinates_to_float(record)
         if stop is None:
             continue
+        stop["name"] = record["stop_name"]
         direct_distance = ox.distance.great_circle(
             latitude, longitude, stop["latitude"], stop["longitude"]
         )
@@ -461,6 +474,7 @@ def TTC_STOP(latlondict, latlons):
         distance = distances.get(stop_node)
         if distance is not None:
             nearby_stops.append({
+                "name": stop["name"],
                 "latitude": stop["latitude"],
                 "longitude": stop["longitude"],
                 "distance": distance
@@ -497,13 +511,14 @@ def rent_detail(rent_id):
   finally:
     conn.close()
 
-  ttc_stop_count = None
+  street_stops = stations = None
   latitude = rent["latitude"]
   longitude = rent["longitude"]
   has_location = pd.notna(latitude) and pd.notna(longitude) and (latitude, longitude) != (0, 0)
   if has_location and latlons is not None:
     try:
-      ttc_stop_count = len(TTC_STOP(rent, latlons))
+      street_stops = TTC_STOP(rent, street_station.to_dict("records"))
+      stations = TTC_STOP(rent, LRT_and_subway_station.to_dict("records"))
     except Exception:
       app.logger.exception("매물 %s의 주변 TTC 정류장을 조회하지 못했습니다.", rent_id)
 
@@ -511,6 +526,7 @@ def rent_detail(rent_id):
 
   area_name = request.args.get("area_name", "").strip()
   assault = breakenter = robbery = "데이터 없음"
+  assault_percent = breakenter_percent = robbery_percent = ""
 
   if area_name:
     try:
@@ -521,13 +537,18 @@ def rent_detail(rent_id):
       assault = crime_rate(mean["ASSAULT_RATE_2025"], std["ASSAULT_RATE_2025"], row["ASSAULT_RATE_2025"])
       breakenter = crime_rate(mean["BREAKENTER_RATE_2025"], std["BREAKENTER_RATE_2025"], row["BREAKENTER_RATE_2025"])
       robbery = crime_rate(mean["ROBBERY_RATE_2025"], std["ROBBERY_RATE_2025"], row["ROBBERY_RATE_2025"])
+      assault_percent = crime_percent(mean["ASSAULT_RATE_2025"], row["ASSAULT_RATE_2025"])
+      breakenter_percent = crime_percent(mean["BREAKENTER_RATE_2025"], row["BREAKENTER_RATE_2025"])
+      robbery_percent = crime_percent(mean["ROBBERY_RATE_2025"], row["ROBBERY_RATE_2025"])
     except (OSError, ValueError, KeyError) as error:
       app.logger.warning("매물 지역의 범죄율을 찾지 못했습니다: %s", error)
 
   return render_template(
     "rent_detail.html", rent=rent, area_name=area_name,
-    ttc_stop_count=ttc_stop_count,
-    assault=assault, breakenter=breakenter, robbery=robbery
+    has_location=has_location, street_stops=street_stops, stations=stations,
+    assault=assault, breakenter=breakenter, robbery=robbery,
+    assault_percent=assault_percent, breakenter_percent=breakenter_percent,
+    robbery_percent=robbery_percent
   )
 
 
