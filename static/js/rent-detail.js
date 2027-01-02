@@ -19,7 +19,12 @@ async function showRentArea(lat, lon) {
     if (areaName) {
       const url = new URL(window.location.href);
       url.searchParams.set('area_name', areaName);
-      window.location.replace(url);
+      // 페이지를 다시 열지 않고 범죄 통계 부분만 바꿉니다.
+      const page = await fetch(url);
+      if (!page.ok) throw new Error('범죄 통계 조회 실패');
+      const html = new DOMParser().parseFromString(await page.text(), 'text/html');
+      document.querySelector('.rent-crime-grades').replaceWith(html.querySelector('.rent-crime-grades'));
+      window.history.replaceState(null, '', url);
     }
   } catch {
     area.textContent = '지역을 불러오지 못했습니다';
@@ -109,27 +114,169 @@ reportForm.addEventListener('submit', async (event) => {
 });
 
 const rentMap = document.getElementById('rent-map');
+let showStops = () => {};
 if (rentMap && window.L) {
   const home = [Number(rentMap.dataset.lat), Number(rentMap.dataset.lon)];
-  const map = L.map(rentMap, { scrollWheelZoom: false }).setView(home, 15);
+  const map = L.map(rentMap, { scrollWheelZoom: false, zoomSnap: 0.5 }).setView(home, 15.5);
 
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).addTo(map);
 
-  L.marker(home, { alt: '매물 위치' }).addTo(map).bindPopup('매물 위치');
-
-  function showStops(stops, name, color, radius) {
-    stops.forEach((stop) => {
-      const label = document.createElement('span');
-      label.textContent = `${stop.name || name} · 도보 약 ${Math.round(stop.distance)}m`;
-      L.circleMarker([stop.latitude, stop.longitude], {
-        radius, color: 'white', weight: 2, fillColor: color, fillOpacity: 1
-      }).addTo(map).bindTooltip(label);
+  function mapIcon(emoji, type, size) {
+    return L.divIcon({
+      html: `<span class="rent-map-icon is-${type}">${emoji}</span>`,
+      className: 'rent-map-pin',
+      iconSize: [size, size]
     });
   }
 
-  showStops(JSON.parse(rentMap.dataset.streetStops), '버스 정류장', '#2a78d6', 7);
-  showStops(JSON.parse(rentMap.dataset.stations), '지하철 · LRT 역', '#eb6834', 10);
+  L.marker(home, { icon: mapIcon('🏠', 'home', 32), zIndexOffset: 1000 })
+    .addTo(map).bindTooltip('매물 위치', { offset: [20, 0] });
+
+  // "Line 1 (Yonge-University)" -> { number: '1', name: 'Yonge-University' }
+  function subwayLine(route) {
+    const [, number, name] = route.match(/^Line (\d+) \(?(.*?)\)?$/) || [];
+    return number ? { number, name } : null;
+  }
+
+  // 아이콘을 누르면 이곳에 서는 지하철 · 버스와 평균 배차 간격을 보여줍니다.
+  function frequencyBox(stop) {
+    const addTo = (parent, tag, className, text = '') => {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = text;
+      parent.append(element);
+      return element;
+    };
+    const directions = { East: '동쪽 방면', West: '서쪽 방면', South: '남쪽 방면', North: '북쪽 방면' };
+    const periods = { rush: '출근시간대', day: '낮', evening: '저녁', weekend: '주말' };
+
+    const box = document.createElement('div');
+    box.className = 'bus-popup';
+    addTo(box, 'strong', 'bus-stop-name', stop.station ? `${stop.name}역` : stop.name);
+    addTo(box, 'div', 'bus-walk', `🚶 걸어서 약 ${Math.max(1, Math.round(stop.distance / 67))}분 (${Math.round(stop.distance)}m)`);
+
+    // 300번대는 심야 버스이므로 아래에 따로 모읍니다.
+    const isNight = ({ route }) => /^3\d\d /.test(route);
+
+    // 지하철은 양쪽 방향을 노선 하나로 합치고, 간격은 더 긴 쪽으로 보여줍니다.
+    const lines = new Map();
+    stop.routes.filter(({ route }) => subwayLine(route)).forEach((route) => {
+      const merged = lines.get(route.route);
+      if (!merged) {
+        lines.set(route.route, { ...route });
+        return;
+      }
+      merged.direction += ` ↔ ${route.direction}`;
+      Object.keys(periods).forEach((key) => {
+        merged[key] = Math.max(merged[key], route[key]) || '';
+      });
+    });
+    const buses = stop.routes.filter((route) => !isNight(route) && !subwayLine(route.route));
+
+    [...lines.values(), ...buses].forEach((route) => {
+      const line = subwayLine(route.route);
+      const [, number, name] = line
+        ? [null, `${line.number}호선`, line.name]
+        : route.route.match(/^(\d+) (.*)$/) || [null, route.route, ''];
+      const usual = Number(route.day || route.rush || route.evening || route.weekend);
+      const card = addTo(box, 'div', 'bus-route');
+
+      const title = addTo(card, 'div', 'bus-title');
+      addTo(title, 'span', `bus-number${line ? ` is-line-${line.number}` : ''}`, number);
+      const names = addTo(title, 'span', 'bus-name', name);
+      addTo(names, 'small', '', directions[route.direction] || route.direction);
+
+      if (!usual) {
+        addTo(card, 'div', 'bus-walk', '이른 아침 등 일부 시간에만 운행해요');
+        return;
+      }
+      const [level, label] = usual <= 10 ? ['often', '자주 와요'] : usual <= 20 ? ['normal', '보통'] : ['rare', '가끔 와요'];
+      addTo(title, 'span', `bus-level is-${level}`, label);
+
+      const grid = addTo(card, 'div', 'bus-times');
+      Object.entries(periods).forEach(([key, period]) => {
+        const cell = addTo(grid, 'div', '');
+        addTo(cell, 'small', '', period);
+        addTo(cell, 'b', '', !route[key] ? '없음' : route[key] > 60 ? '1시간+' : `${route[key]}분마다`);
+      });
+    });
+
+    const nights = [...new Set(stop.routes.filter(isNight).map(({ route }) => route))];
+    if (nights.length) addTo(box, 'div', 'bus-night', `🌙 심야 버스 ${nights.join(', ')}`);
+    addTo(box, 'small', 'bus-note', stop.routes.length ? '시간표 기준 평균이라 실제와 다를 수 있어요.' : '배차 정보가 없어요.');
+    return box;
+  }
+
+  showStops = (stops, name, emoji, type) => {
+    stops.forEach((stop) => {
+      const label = document.createElement('span');
+      const lines = [...new Set((stop.routes || []).map(({ route }) => subwayLine(route)?.number).filter(Boolean))];
+      const title = `${stop.name || name}${type === 'station' ? '역' : ''}`;
+      label.textContent = `${[title, ...lines.map((line) => `${line}호선`)].join(' · ')} · 도보 약 ${Math.round(stop.distance)}m`;
+      const marker = L.marker([stop.latitude, stop.longitude], { icon: mapIcon(emoji, type, 24), riseOnHover: true })
+        .addTo(map).bindTooltip(label, { offset: [14, 0] });
+      if (stop.routes) {
+        marker.bindPopup(frequencyBox({ ...stop, station: type === 'station' }), {
+          maxHeight: 260,
+          maxWidth: Math.min(330, rentMap.clientWidth - 110),
+          autoPanPaddingTopLeft: [60, 10]
+        });
+        marker.on('click', () => marker.closeTooltip());
+      }
+    });
+  };
+
+  // 지도를 누르면 같은 지도를 큰 창으로 옮기고, 닫으면 제자리로 돌려놓습니다.
+  const mapDialog = document.getElementById('map-dialog');
+
+  function openMap() {
+    if (mapDialog.open) return;
+    mapDialog.append(rentMap);
+    mapDialog.showModal();
+    map.invalidateSize();
+    map.setView(home, 16, { animate: false });
+    map.scrollWheelZoom.enable();
+  }
+
+  map.on('click', openMap);
+  document.getElementById('open-map').addEventListener('click', openMap);
+  document.getElementById('close-map').addEventListener('click', () => mapDialog.close());
+  mapDialog.addEventListener('close', () => {
+    document.getElementById('rent-map-box').append(rentMap);
+    map.invalidateSize();
+    map.setView(home, 15.5, { animate: false });
+    map.scrollWheelZoom.disable();
+  });
+}
+
+// 주변 정보를 받아 개수를 채우고 지도에 아이콘을 추가합니다.
+async function loadNearby(url, groups) {
+  let data = {};
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('주변 정보 조회 실패');
+    data = await response.json();
+  } catch (error) {
+    console.error(error);
+  }
+  groups.forEach(([key, name, emoji, type]) => {
+    const places = data[key];
+    document.querySelector(`[data-count="${key}"]`).textContent = places ? `${places.length}개` : '정보 없음';
+    if (places) showStops(places, name, emoji, type);
+  });
+}
+
+if (rentMap) {
+  // 두 요청이 같은 도보 지도를 쓰므로 차례대로 보냅니다.
+  loadNearby(rentMap.dataset.ttcUrl, [
+    ['street_stops', '버스 정류장', '🚌', 'street'],
+    ['stations', '지하철 · LRT 역', '🚇', 'station']
+  ]).then(() => loadNearby(rentMap.dataset.placesUrl, [
+    ['markets', '마트 · 식료품점', '🛒', 'market'],
+    ['schools', '학교', '🏫', 'school'],
+    ['universities', '대학교 · 칼리지', '🎓', 'university']
+  ]));
 }

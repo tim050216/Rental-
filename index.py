@@ -1,4 +1,5 @@
 from contextlib import closing
+from functools import lru_cache
 from flask import Flask, abort, render_template, jsonify, request, redirect, url_for
 import json
 import re
@@ -13,6 +14,8 @@ from dotenv import load_dotenv
 import sqlite3
 import osmnx as ox
 import networkx as nx
+from shapely.geometry import Point
+from shapely.ops import nearest_points
 
 
 
@@ -23,6 +26,12 @@ load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 
 app = Flask(__name__)
+
+# 지도 서버가 응답하지 않을 때 페이지가 몇 분씩 멈추지 않도록 10초까지만 기다립니다.
+ox.settings.requests_timeout = 10
+# 요청 문구를 기본값(180)으로 유지해야 cache 폴더에 저장된 데이터를 다시 쓸 수 있습니다.
+ox.settings.overpass_settings = '[out:json][timeout:180]{maxsize}'
+ox.settings.overpass_rate_limit = False
 
 database_db = os.getenv("SUPABASE_DB_URL")
 
@@ -371,7 +380,7 @@ try:
   with closing(get_db()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
     
     cursor.execute("""
-      SELECT stop_name, stop_lat AS latitude, stop_lon AS longitude,
+      SELECT stop_id, stop_name, stop_lat AS latitude, stop_lon AS longitude,
              location_type, parent_station
       FROM "TTC_stop"  
     """)
@@ -382,7 +391,9 @@ try:
 
     street_station = ttc_stop_df[
       (ttc_stop_df['location_type'] == 0) & 
-      (ttc_stop_df["parent_station"].isna())]
+      (ttc_stop_df["parent_station"].isna()) &
+      # 역 연결이 빠진 지하철 승강장이 버스 정류장으로 섞이지 않게 합니다.
+      (~ttc_stop_df["stop_name"].str.contains(" Station - .*Platform", na=False))]
 
 
     
@@ -399,6 +410,26 @@ except (psycopg2.Error, RuntimeError):
   app.logger.exception("TTC 정류장 좌표를 불러오지 못했습니다.")
 
 
+
+
+# make_ttc_frequency.py가 만든 파일: 정류장마다 노선별 평균 배차 간격(분)
+FREQUENCY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ttc_frequency.csv")
+
+
+def load_bus_frequency():
+  try:
+    df = pd.read_csv(FREQUENCY_FILE, keep_default_na=False)
+  except OSError:
+    app.logger.warning("ttc_frequency.csv가 없어 배차 간격을 표시하지 않습니다.")
+    return {}
+
+  frequency = {}
+  for row in df.to_dict("records"):
+    frequency.setdefault(row.pop("stop_id"), []).append(row)
+  return frequency
+
+
+bus_frequency = load_bus_frequency()
 
 
 def coordinates_to_float(record):
@@ -423,6 +454,16 @@ def TTC_TYPE(ttc_route_df):
     }
 
 
+# 같은 매물의 도보 지도는 한 번만 만들고 재사용합니다. (최근 50곳까지 기억)
+@lru_cache(maxsize=50)
+def walk_graph(latitude, longitude, distance):
+    return ox.graph_from_point(
+        (latitude, longitude),
+        dist=distance,
+        network_type="walk"
+    )
+
+
 def TTC_STOP(latlondict, latlons):
     latlondict = coordinates_to_float(latlondict)
     if latlondict is None:
@@ -438,6 +479,7 @@ def TTC_STOP(latlondict, latlons):
         stop = coordinates_to_float(record)
         if stop is None:
             continue
+        stop["id"] = record.get("stop_id")
         stop["name"] = record["stop_name"]
         direct_distance = ox.distance.great_circle(
             latitude, longitude, stop["latitude"], stop["longitude"]
@@ -448,11 +490,7 @@ def TTC_STOP(latlondict, latlons):
     if not candidates:
         return []
 
-    G = ox.graph_from_point(
-        (latitude, longitude),
-        dist=max_distance,
-        network_type="walk"
-    )
+    G = walk_graph(latitude, longitude, max_distance)
 
     start_node = ox.distance.nearest_nodes(G, X=longitude, Y=latitude)
 
@@ -474,6 +512,7 @@ def TTC_STOP(latlondict, latlons):
         distance = distances.get(stop_node)
         if distance is not None:
             nearby_stops.append({
+                "id": stop["id"],
                 "name": stop["name"],
                 "latitude": stop["latitude"],
                 "longitude": stop["longitude"],
@@ -481,6 +520,38 @@ def TTC_STOP(latlondict, latlons):
             })
 
     return nearby_stops
+
+
+def nearby_places(rent):
+    # 매물 주변 500m의 마트, 학교, 대학교를 OpenStreetMap에서 찾습니다.
+    try:
+        places = ox.features_from_point(
+            (rent["latitude"], rent["longitude"]),
+            tags={"shop": ["supermarket", "grocery"], "amenity": ["school", "university", "college"]},
+            dist=500
+        )
+    except ox._errors.InsufficientResponseError:
+        return [], [], []  # 주변에 하나도 없는 경우
+
+    df = places.reindex(columns=["name", "amenity"])
+    is_school = df["amenity"] == "school"
+    is_university = df["amenity"].isin(["university", "college"])
+
+    # 캠퍼스는 넓어서 중심 대신 매물에서 가장 가까운 지점까지 잽니다.
+    home = Point(rent["longitude"], rent["latitude"])
+    points = [
+        nearest_points(place, home)[0] if university else place.representative_point()
+        for place, university in zip(places.geometry, is_university)
+    ]
+    df["stop_name"] = df["name"].fillna("")
+    df["latitude"] = [point.y for point in points]
+    df["longitude"] = [point.x for point in points]
+
+    markets = TTC_STOP(rent, df[~is_school & ~is_university].to_dict("records"))
+    schools = TTC_STOP(rent, df[is_school].to_dict("records"))
+    universities = TTC_STOP(rent, df[is_university & df["name"].notna()].to_dict("records"))
+    return markets, schools, universities
+
 
 @app.route('/rent/<int:rent_id>')
 def rent_detail(rent_id):
@@ -511,16 +582,9 @@ def rent_detail(rent_id):
   finally:
     conn.close()
 
-  street_stops = stations = None
   latitude = rent["latitude"]
   longitude = rent["longitude"]
   has_location = pd.notna(latitude) and pd.notna(longitude) and (latitude, longitude) != (0, 0)
-  if has_location and latlons is not None:
-    try:
-      street_stops = TTC_STOP(rent, street_station.to_dict("records"))
-      stations = TTC_STOP(rent, LRT_and_subway_station.to_dict("records"))
-    except Exception:
-      app.logger.exception("매물 %s의 주변 TTC 정류장을 조회하지 못했습니다.", rent_id)
 
   rent["photos"] = rent_photos(rent["photos"])
 
@@ -545,11 +609,42 @@ def rent_detail(rent_id):
 
   return render_template(
     "rent_detail.html", rent=rent, area_name=area_name,
-    has_location=has_location, street_stops=street_stops, stations=stations,
-    assault=assault, breakenter=breakenter, robbery=robbery,
+    has_location=has_location,
+     assault=assault, breakenter=breakenter, robbery=robbery,
     assault_percent=assault_percent, breakenter_percent=breakenter_percent,
     robbery_percent=robbery_percent
   )
+
+
+# 시간이 걸리는 주변 정보는 페이지가 뜬 뒤 rent-detail.js가 따로 요청합니다.
+@app.get('/rent/<int:rent_id>/nearby/<any(ttc, places):kind>')
+def rent_nearby(rent_id, kind):
+  with closing(get_db()) as conn, conn.cursor(cursor_factory=RealDictCursor) as cursor:
+    cursor.execute("""
+      SELECT latitude, longitude FROM rent_list
+      WHERE id = %s AND status = 'approved'
+    """, (rent_id,))
+    rent = cursor.fetchone()
+
+  if rent is None:
+    abort(404)
+
+  try:
+    if kind == "ttc":
+      street_stops = TTC_STOP(rent, street_station.to_dict("records"))
+      stations = TTC_STOP(rent, LRT_and_subway_station.to_dict("records"))
+      for stop in street_stops + stations:
+        stop["routes"] = bus_frequency.get(stop["id"], [])
+      return jsonify({
+        "street_stops": street_stops,
+        "stations": stations,
+      })
+
+    markets, schools, universities = nearby_places(rent)
+    return jsonify({"markets": markets, "schools": schools, "universities": universities})
+  except Exception:
+    app.logger.exception("매물 %s의 주변 정보(%s)를 조회하지 못했습니다.", rent_id, kind)
+    return jsonify({"error": "주변 정보를 불러오지 못했습니다"}), 503
 
 
 @app.get('/give-api')
@@ -702,4 +797,4 @@ def area():
 
 
 if __name__ == "__main__":
-  app.run(host="127.0.0.1", port=8000, debug=True)  
+  app.run(host="127.0.0.1", port=8000, debug=True, extra_files=[FREQUENCY_FILE])  

@@ -493,10 +493,163 @@ html.rent-page,
   font-weight: 650;
 }
 
+.rent-map-box {
+  height: 400px;
+}
+
 #rent-map {
-  height: 300px;
+  height: 100%;
   border-radius: 12px;
   isolation: isolate;
+}
+
+.rent-map-dialog {
+  box-sizing: border-box;
+  width: calc(100vw - 24px);
+  max-width: 1200px;
+  height: calc(100dvh - 24px);
+  max-height: none;
+  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+}
+
+.rent-map-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 큰 지도가 열려 있는 동안 뒤쪽 페이지가 움직이지 않게 합니다. */
+html.rent-page:has(.rent-map-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.rent-map-dialog::backdrop {
+  background: rgb(15 23 42 / 60%);
+}
+
+.rent-map-dialog #close-map {
+  align-self: flex-end;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.rent-map-dialog #rent-map {
+  flex: 1;
+  min-height: 0;
+}
+
+.bus-popup {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.bus-popup small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.bus-stop-name {
+  display: block;
+  padding-right: 12px;
+  font-size: 14px;
+}
+
+.bus-walk {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.bus-route {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.bus-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bus-number {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #b91c1c;
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* TTC 노선 색 */
+.bus-number.is-line-1 { background: #d5c82b; color: black; }
+.bus-number.is-line-2 { background: #008000; }
+.bus-number.is-line-4 { background: #b300b3; }
+.bus-number.is-line-5 { background: #ff8000; color: black; }
+.bus-number.is-line-6 { background: #595959; }
+
+.bus-name {
+  flex: 1;
+  font-weight: 650;
+}
+
+.bus-name small {
+  display: block;
+  font-weight: 400;
+}
+
+.bus-level {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bus-level.is-often { background: #dcfce7; color: #166534; }
+.bus-level.is-normal { background: #dbeafe; color: #1e40af; }
+.bus-level.is-rare { background: #ffedd5; color: #9a3412; }
+
+.bus-times {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 6px 2px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.bus-times small,
+.bus-times b {
+  display: block;
+  white-space: nowrap;
+}
+
+.bus-times b {
+  font-size: 12px;
+}
+
+.bus-night {
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.bus-popup .bus-note {
+  display: block;
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .bus-times { grid-template-columns: repeat(2, auto); }
 }
 
 .rent-map-legend {
@@ -508,17 +661,31 @@ html.rent-page,
   font-size: 14px;
 }
 
-.rent-map-legend span::before {
-  content: "";
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
+.rent-map-icon {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.15s ease;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid var(--muted);
   border-radius: 50%;
+  background: white;
+  font-size: 13px;
+  line-height: 1;
 }
 
-.rent-map-legend .is-street::before { background: #2a78d6; }
-.rent-map-legend .is-station::before { background: #eb6834; }
+.rent-map-pin:is(:hover, :focus-visible) .rent-map-icon {
+  transform: scale(1.5);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 35%);
+}
+
+.rent-map-icon.is-home { border-color: #dc2626; font-size: 18px; }
+.rent-map-icon.is-street { border-color: #2a78d6; }
+.rent-map-icon.is-station { border-color: #eb6834; }
+.rent-map-icon.is-market { border-color: #1baf7a; }
+.rent-map-icon.is-school { border-color: #4a3aa7; }
+.rent-map-icon.is-university { border-color: #eda100; }
 
 .rent-crime-note {
   margin: 0 0 12px;

@@ -230,5 +230,24 @@
         ],
         "latitude": 43.804236,
         "longitude": -79.4496953
+    },
+    {
+        "address": "25 Greenview Ave ",
+        "payment": 2000,
+        "TypeRoom": "룸 렌트",
+        "Utility": "on",
+        "depositcheck": "on",
+        "depositfees": 1200,
+        "introduction": " ",
+        "avaliable_date": "2027-01-15",
+        "gender": "남자",
+        "contact": "6375193237",
+        "in_person_viewing": "가능",
+        "photos": [
+            "conditional_.png",
+            "_con.png"
+        ],
+        "latitude": 43.780688,
+        "longitude": -79.4183266
     }
 ]

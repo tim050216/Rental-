@@ -64,26 +64,43 @@
         </div>
         <div>
           <dt>도보 500m 이내 버스 정류장</dt>
-          <dd>{% if street_stops is not none %}{{ street_stops|length }}개{% else %}정보 없음{% endif %}</dd>
+          <dd data-count="street_stops">{{ '찾는 중…' if has_location else '정보 없음' }}</dd>
         </div>
         <div>
           <dt>도보 500m 이내 지하철 · LRT 역</dt>
-          <dd>{% if stations is not none %}{{ stations|length }}개{% else %}정보 없음{% endif %}</dd>
+          <dd data-count="stations">{{ '찾는 중…' if has_location else '정보 없음' }}</dd>
+        </div>
+        <div>
+          <dt>도보 500m 이내 마트 · 식료품점</dt>
+          <dd data-count="markets">{{ '찾는 중…' if has_location else '정보 없음' }}</dd>
+        </div>
+        <div>
+          <dt>도보 500m 이내 학교</dt>
+          <dd data-count="schools">{{ '찾는 중…' if has_location else '정보 없음' }}</dd>
+        </div>
+        <div>
+          <dt>도보 500m 이내 대학교 · 칼리지</dt>
+          <dd data-count="universities">{{ '찾는 중…' if has_location else '정보 없음' }}</dd>
         </div>
       </dl>
     </section>
 
     {% if has_location %}
       <section>
-        <h2>주변 TTC 정류장</h2>
-        <div id="rent-map" data-lat="{{ rent.latitude }}" data-lon="{{ rent.longitude }}"
-          data-street-stops='{{ (street_stops or [])|tojson }}'
-          data-stations='{{ (stations or [])|tojson }}'></div>
+        <h2>주변 TTC 정류장 · 마트 · 학교 · 대학교</h2>
+        <div id="rent-map-box" class="rent-map-box"><div id="rent-map" data-lat="{{ rent.latitude }}" data-lon="{{ rent.longitude }}"
+          data-ttc-url="{{ url_for('rent_nearby', rent_id=rent.id, kind='ttc') }}"
+          data-places-url="{{ url_for('rent_nearby', rent_id=rent.id, kind='places') }}"></div></div>
         <p class="rent-map-legend">
-          <span class="is-street">버스 정류장</span>
-          <span class="is-station">지하철 · LRT 역</span>
-          점에 마우스를 올리거나 누르면 이름이 나와요.
+          <span>🏠 매물</span>
+          <span>🚌 버스 정류장</span>
+          <span>🚇 지하철 · LRT 역</span>
+          <span>🛒 마트 · 식료품점</span>
+          <span>🏫 학교</span>
+          <span>🎓 대학교 · 칼리지</span>
+          아이콘에 마우스를 올리거나 누르면 이름이 나와요. 🚌 🚇를 누르면 노선과 배차 간격도 볼 수 있어요.
         </p>
+        <button type="button" id="open-map" class="rent-report-link">지도 크게 보기</button>
       </section>
     {% endif %}
 
@@ -144,6 +161,10 @@
         <button type="submit" id="submit">신고 접수</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="map-dialog" class="rent-map-dialog" aria-label="주변 지도 크게 보기">
+    <button type="button" id="close-map">닫기</button>
   </dialog>
 
   <dialog id="photo-dialog" class="photo-zoom-modal" aria-label="매물 사진 확대">
