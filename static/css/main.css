@@ -2409,3 +2409,107 @@ input[type="file"],
     height: 78px;
   }
 }
+
+/* 매물 페이지의 주소 검색창 */
+.address-search {
+  margin-bottom: 12px;
+}
+
+.address-search label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.address-search-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.address-search input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.address-search input:focus-visible {
+  border-color: var(--primary);
+  outline: 2px solid var(--primary);
+}
+
+.address-search button {
+  flex: 0 0 auto;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.address-search button:hover {
+  background: var(--primary-dark);
+}
+
+.address-search button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.address-search button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+#address-search-status {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+#address-search-status:empty {
+  display: none;
+}
+
+.search-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.search-result :is(strong, small) {
+  display: block;
+}
+
+.search-result small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.search-result-place strong {
+  font-size: 16px;
+}
+
+.search-result-distance {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.search-result-distance strong {
+  color: var(--primary-dark);
+  font-size: 20px;
+}
+
+.rent-map-icon.is-search { border-color: #2563eb; font-size: 18px; }

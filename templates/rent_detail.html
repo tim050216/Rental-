@@ -88,6 +88,15 @@
     {% if has_location %}
       <section>
         <h2>주변 TTC 정류장 · 마트 · 학교 · 대학교</h2>
+        <form id="address-search" class="address-search" role="search" data-url="{{ url_for('search_address') }}">
+          <label for="address-query">학교나 직장 주소를 검색하면 매물과의 거리를 알려드려요.</label>
+          <div class="address-search-bar">
+            <input type="search" id="address-query" maxlength="200" required autocomplete="off"
+              placeholder="예: 5600 Yonge Street">
+            <button type="submit" id="address-search-button">검색</button>
+          </div>
+          <div id="address-search-status" role="status"></div>
+        </form>
         <div id="rent-map-box" class="rent-map-box"><div id="rent-map" data-lat="{{ rent.latitude }}" data-lon="{{ rent.longitude }}"
           data-ttc-url="{{ url_for('rent_nearby', rent_id=rent.id, kind='ttc') }}"
           data-places-url="{{ url_for('rent_nearby', rent_id=rent.id, kind='places') }}"></div></div>
@@ -98,6 +107,7 @@
           <span>🛒 마트 · 식료품점</span>
           <span>🏫 학교</span>
           <span>🎓 대학교 · 칼리지</span>
+          <span>📍 검색한 주소</span>
           아이콘에 마우스를 올리거나 누르면 이름이 나와요. 🚌 🚇를 누르면 노선과 배차 간격도 볼 수 있어요.
         </p>
         <button type="button" id="open-map" class="rent-report-link">지도 크게 보기</button>

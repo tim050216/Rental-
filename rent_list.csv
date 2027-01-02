@@ -1,6 +1,0 @@
-﻿id,address,payment,type_room,utility,depositcheck,depositfees,introduction,avaliable_date,gender,contact,photos,latitude,longitude,status,phone_verified,in_person_viewing,phone_number
-1,"900 Clark Ave W, Vaughan, ON L4J 8C1",2000,룸 렌트,on,on,200, ,2026-03-18,남자,Tim04,"[""background_color.png"", ""balance.png"", ""based_on_this_course.png""]",43.803249,-79.4521989,pending,,,
-2," 5600 Yonge Street in North York, Toronto",3000,룸 렌트,on,on,300, ,2026-03-26,남자,Tim04,"[""eart.png"", ""dd.png"", ""HTML_.png"", ""how_to_use_this_.png""]",0.0,0.0,pending,,,
-3,"7380 Bathurst St, Thornhill, ON L4J 7M1",3000,룸 렌트,on,on,200, ,2026-03-26,,Tim04,"[""balance.png"", ""d.png"", ""dunlop.png""]",43.8545667,-79.4603268,pending,,,
-4,"900 Clark Ave W, Vaughan, ON L4J 8C1",3000,룸 렌트,on,,300, ,2026-04-15,남자,Tim04,"[""GeoTrail.png"", ""coding.png""]",43.803249,-79.4521989,approved,,,
-5," 5600 Yonge Street in North York, Toronto",3000,룸 렌트,on,on,3000, ,2026-04-14,남자,Tim04,"[""can_I_apply.png"", ""Cap.png""]",0.0,0.0,approved,,,

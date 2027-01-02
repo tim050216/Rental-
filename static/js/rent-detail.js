@@ -135,6 +135,71 @@ if (rentMap && window.L) {
   L.marker(home, { icon: mapIcon('🏠', 'home', 32), zIndexOffset: 1000 })
     .addTo(map).bindTooltip('매물 위치', { offset: [20, 0] });
 
+  // 검색한 주소가 있으면 매물과 함께 보이게, 없으면 매물을 가운데에 둡니다.
+  let searchMarker = null;
+  function centerMap(zoomLevel) {
+    if (searchMarker) {
+      map.fitBounds([home, searchMarker.getLatLng()], { paddingTopLeft: [85, 50], paddingBottomRight: [50, 50], maxZoom: zoomLevel, animate: false });
+    } else {
+      map.setView(home, zoomLevel, { animate: false });
+    }
+  }
+
+  const addressSearch = document.getElementById('address-search');
+  const addressButton = document.getElementById('address-search-button');
+  const addressStatus = document.getElementById('address-search-status');
+
+  function showSearchResult({ title, detail }, meters) {
+    const addTo = (parent, tag, className, text = '') => {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = text;
+      parent.append(element);
+      return element;
+    };
+    addressStatus.textContent = '';
+    const card = addTo(addressStatus, 'div', 'search-result');
+    const place = addTo(card, 'div', 'search-result-place');
+    addTo(place, 'strong', '', `📍 ${title}`);
+    addTo(place, 'small', '', detail);
+    const distanceBox = addTo(card, 'div', 'search-result-distance');
+    addTo(distanceBox, 'small', '', '매물에서 직선거리');
+    addTo(distanceBox, 'strong', '', meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`);
+  }
+
+  addressSearch.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const address = document.getElementById('address-query').value.trim();
+    if (!address || addressButton.disabled) return;
+
+    addressButton.disabled = true;
+    addressStatus.textContent = '검색 중입니다…';
+    try {
+      const response = await fetch(`${addressSearch.dataset.url}?address=${encodeURIComponent(address)}`);
+      const result = await response.json();
+      if (!response.ok) {
+        addressStatus.textContent = result.error;
+        return;
+      }
+
+      const label = document.createElement('span');
+      label.textContent = result.title;
+      searchMarker?.remove();
+      searchMarker = L.marker([result.latitude, result.longitude], {
+        icon: mapIcon('📍', 'search', 32), zIndexOffset: 1000
+      }).addTo(map).bindTooltip(label, { offset: [20, 0] });
+      map.closePopup();
+      centerMap(15.5);
+
+      showSearchResult(result, distanceInMeters(...home, result.latitude, result.longitude));
+    } catch (error) {
+      console.error(error);
+      addressStatus.textContent = '주소를 검색하지 못했습니다. 잠시 후 다시 시도해주세요.';
+    } finally {
+      addressButton.disabled = false;
+    }
+  });
+
   // "Line 1 (Yonge-University)" -> { number: '1', name: 'Yonge-University' }
   function subwayLine(route) {
     const [, number, name] = route.match(/^Line (\d+) \(?(.*?)\)?$/) || [];
@@ -237,7 +302,7 @@ if (rentMap && window.L) {
     mapDialog.append(rentMap);
     mapDialog.showModal();
     map.invalidateSize();
-    map.setView(home, 16, { animate: false });
+    centerMap(16);
     map.scrollWheelZoom.enable();
   }
 
@@ -247,7 +312,7 @@ if (rentMap && window.L) {
   mapDialog.addEventListener('close', () => {
     document.getElementById('rent-map-box').append(rentMap);
     map.invalidateSize();
-    map.setView(home, 15.5, { animate: false });
+    centerMap(15.5);
     map.scrollWheelZoom.disable();
   });
 }

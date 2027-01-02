@@ -4,6 +4,7 @@ from flask import Flask, abort, render_template, jsonify, request, redirect, url
 import json
 import re
 import requests
+from geopy.exc import GeopyError
 from geopy.geocoders import Nominatim
 import os
 from werkzeug.utils import secure_filename
@@ -657,6 +658,58 @@ def give_api():
     rent["photos"] = rent_photos(rent["photos"])
     rent["detail_url"] = url_for("rent_detail", rent_id=rent["id"])
   return jsonify(rent_lists)
+
+
+# 주소 검색 범위: 광역 토론토(GTA)의 남서쪽과 북동쪽 (위도, 경도)
+SEARCH_AREA = [(43.1, -80.2), (44.4, -78.7)]
+
+
+def short_address(location):
+  # 긴 주소를 "7440 Bathurst Street"와 "Vaughan, Ontario L4J 7M1" 두 줄로 줄입니다.
+  parts = location.raw.get("address", {})
+  street = " ".join(filter(None, [parts.get("house_number"), parts.get("road")]))
+  city = next((parts[key] for key in ("city", "town", "village", "municipality") if parts.get(key)), "")
+  region = " ".join(filter(None, [parts.get("state"), parts.get("postcode")]))
+
+  # 역이나 학교처럼 이름이 있는 곳은 이름을 먼저 보여줍니다.
+  title = location.raw.get("name") or street or location.address.split(",")[0]
+  details = [street, city, region]
+  return title, ", ".join(part for part in details if part and part != title)
+
+
+@lru_cache(maxsize=500)
+def find_address(address):
+  geolocator = Nominatim(user_agent="project_for_Canada")
+  location = geolocator.geocode(
+    address, timeout=10, country_codes="ca", viewbox=SEARCH_AREA, bounded=True,
+    addressdetails=True
+  )
+  if location is None:
+    return None
+  title, detail = short_address(location)
+  return {"title": title, "detail": detail, "latitude": location.latitude, "longitude": location.longitude}
+
+
+@app.get("/search-address")
+def search_address():
+  # 사용자가 입력한 주소를 가져옵니다. 없으면 빈 글자를 씁니다.
+  address = request.args.get("address", "")
+  # 단어로 나눴다가 한 칸씩 띄어 다시 붙여서 필요 없는 공백을 없앱니다.
+  words = address.split()
+  address = " ".join(words)
+
+  if not address or len(address) > 200:
+    return jsonify({"error": "주소를 200자 이내로 입력해주세요."}), 400
+
+  try:
+    result = find_address(address)
+  except GeopyError:
+    app.logger.exception("주소를 검색하지 못했습니다.")
+    return jsonify({"error": "주소 검색 서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요."}), 503
+
+  if result is None:
+    return jsonify({"error": "주소를 찾지 못했습니다. 영문 도로명 주소로 검색해주세요."}), 404
+  return jsonify(result)
 
 
 @app.route("/report-api", methods = ["POST"])
